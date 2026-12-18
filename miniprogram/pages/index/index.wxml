@@ -1,0 +1,1297 @@
+<view class="app-root mode-{{themeMode}} palette-{{themePalette}} radius-{{themeRadius}}">
+
+  <!-- ==================== 页面 1：首页（3 视图画册） ==================== -->
+  <block wx:if="{{activePage === 'home'}}">
+    <!-- 顶部双人封面（直接点背景图换封面，无多余文字浮标） -->
+    <view class="couple-hero">
+      <view class="hero-slides" bindtap="onOpenCover">
+        <image
+          wx:for="{{heroPhotos}}"
+          wx:key="*this"
+          src="{{item}}"
+          mode="aspectFill"
+          class="hero-slide-img {{index === heroActiveIdx ? 'active' : ''}}"
+        />
+      </view>
+      <view class="hero-scrim"></view>
+      <view class="hero-content">
+        <view class="couple-meta">
+          <view class="avatar-pair">
+            <view
+              wx:for="{{heroAvatars}}"
+              wx:key="openid"
+              class="av {{index > 0 ? 'partner' : ''}}"
+              style="background: {{item.bg}};"
+              catchtap="onOpenAvatar"
+              data-openid="{{item.openid}}"
+            >
+              <image wx:if="{{item.avatar}}" class="av-img" src="{{item.avatar}}" mode="aspectFill" />
+              <text wx:else>{{item.short}}</text>
+            </view>
+          </view>
+          <view class="couple-title" catchtap="onEditSpaceName">
+            <text>{{spaceName}}</text>
+          </view>
+        </view>
+
+        <view wx:if="{{pinnedDmView}}" class="dm-hero-pill" catchtap="onOpenDmFocus" data-id="{{pinnedDmView.id}}">
+          <view class="dm-hero-top">{{pinnedDmView.title}} · {{pinnedDmView.label}}</view>
+          <view class="dm-hero-val">
+            <text class="dm-hero-num {{pinnedDmView.mode}}">{{pinnedDmView.days}}</text>
+            <text class="dm-hero-unit">天</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 吸顶 3 视图分段切换 + 可自定义多选分类栏（紧贴状态栏下方不遮挡时间） -->
+    <view class="sticky-controls" style="top: {{statusBarTop}}px;">
+      <view class="seg-bar">
+        <view class="seg-btn {{homeView === 'wall' ? 'active' : ''}}" bindtap="onSwitchHomeView" data-view="wall">照片墙</view>
+        <view class="seg-btn {{homeView === 'calendar' ? 'active' : ''}}" bindtap="onSwitchHomeView" data-view="calendar">照片日历</view>
+        <view class="seg-btn {{homeView === 'timeline' ? 'active' : ''}}" bindtap="onSwitchHomeView" data-view="timeline">时间轴</view>
+      </view>
+
+      <view class="cat-bar-wrap">
+        <scroll-view scroll-x class="cat-scroll" enable-flex>
+          <view class="cat-pill {{allCatsSelected ? 'active' : ''}}" bindtap="onToggleCatFilter" data-id="all">全部</view>
+          <view
+            wx:for="{{categoryChips}}"
+            wx:key="id"
+            class="cat-pill {{item.selected ? 'active' : ''}}"
+            bindtap="onToggleCatFilter"
+            data-id="{{item.id}}"
+          >{{item.icon}} {{item.name}}{{item.selected && multiSelectCount > 1 ? ' ✓' : ''}}</view>
+          <view class="cat-pill add-cat" bindtap="onOpenCatMgr">＋</view>
+        </scroll-view>
+
+        <view wx:if="{{homeView === 'calendar'}}" class="carousel-toggle" bindtap="onToggleCarousel">
+          <text class="carousel-lbl">轮播</text>
+          <view class="mini-switch {{carouselEnabled ? 'on' : ''}}">
+            <view class="mini-knob"></view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="view-stage">
+      <!-- 空状态引导（云端刚开通 0 条记录时，直接一键把 10 张初始照片传上云！） -->
+      <view wx:if="{{wallGroups.length === 0 && homeView !== 'calendar'}}" class="empty-cloud-card">
+        <text class="empty-ico">🏡</text>
+        <view class="empty-title">{{totalRecordCount === 0 ? '云端小窝已就绪 ✨' : '该分类下还没有照片'}}</view>
+        <view class="empty-sub">{{totalRecordCount === 0 ? '你的云数据库刚开通还是空的，点下面按钮把 10 张初始照片传到云端，两人就能一起看啦！' : '点底部 + 号或右下角小狗「小wer」记一笔吧'}}</view>
+        <view wx:if="{{cloudReady && totalRecordCount === 0}}" class="primary-btn green small" style="width: 100%; margin-top: 22rpx;" bindtap="onImportSeedToCloud">
+          {{importingSeed ? '正在同步到云存储…' : '📤 一键同步 10 张初始照片到云端'}}
+        </view>
+        <view class="primary-btn small" style="width: 100%; margin-top: 14rpx;" bindtap="onOpenPublish">＋ 记下第一条日常</view>
+      </view>
+
+      <!-- 视图 1：极简照片墙 -->
+      <block wx:elif="{{homeView === 'wall'}}">
+        <view wx:for="{{wallGroups}}" wx:key="date" class="wall-day">
+          <view class="wall-day-head">
+            <text class="wall-date">{{item.short}}</text>
+            <text class="wall-week">{{item.week}}</text>
+          </view>
+          <view class="wall-grid">
+            <view
+              wx:for="{{item.items}}"
+              wx:for-item="rec"
+              wx:key="id"
+              class="wall-tile"
+              bindtap="onOpenDetail"
+              data-id="{{rec.id}}"
+            >
+              <image class="tile-img" src="{{rec.photo}}" mode="aspectFill" lazy-load />
+              <view class="tile-cat-dot">{{rec.catIcon}}</view>
+              <view wx:if="{{rec.isLive}}" class="tile-live-pill">◎ LIVE</view>
+              <view class="tile-time">{{rec.time}}</view>
+            </view>
+          </view>
+        </view>
+      </block>
+
+      <!-- 视图 2：照片日历（Day One + 多图轮播开关） -->
+      <block wx:elif="{{homeView === 'calendar'}}">
+        <view class="cal-card">
+          <view class="cal-nav">
+            <text class="cal-month">{{calYear}}年 {{calMonth}}月</text>
+            <view class="cal-arrows">
+              <view class="cal-arr" bindtap="onShiftMonth" data-delta="-1">‹</view>
+              <view class="cal-arr" bindtap="onShiftMonth" data-delta="1">›</view>
+            </view>
+          </view>
+
+          <view class="cal-weekdays">
+            <text wx:for="{{weekdays}}" wx:key="*this" class="cal-wd">{{item}}</text>
+          </view>
+
+          <view class="cal-grid">
+            <view
+              wx:for="{{calendarCells}}"
+              wx:key="key"
+              class="cal-cell {{item.empty ? 'empty' : ''}} {{item.hasPhoto ? 'has-photo' : ''}} {{item.selected ? 'selected' : ''}}"
+              bindtap="onSelectCalDay"
+              data-date="{{item.date}}"
+            >
+              <block wx:if="{{!item.empty}}">
+                <block wx:if="{{item.hasPhoto}}">
+                  <image
+                    wx:for="{{item.photos}}"
+                    wx:for-item="pSrc"
+                    wx:for-index="pIdx"
+                    wx:key="*this"
+                    src="{{pSrc}}"
+                    mode="aspectFill"
+                    class="cal-slide {{pIdx === item.activeIndex ? 'active' : ''}}"
+                  />
+                  <view class="cal-overlay"></view>
+                </block>
+                <text class="cal-day-num">{{item.day}}</text>
+                <view wx:if="{{item.isMulti}}" class="cal-multi-count">{{item.count}}</view>
+                <view wx:if="{{item.isMulti}}" class="cal-dots">
+                  <view
+                    wx:for="{{item.photos}}"
+                    wx:for-index="dIdx"
+                    wx:key="*this"
+                    class="cal-dot {{dIdx === item.activeIndex ? 'active' : ''}}"
+                  ></view>
+                </view>
+              </block>
+            </view>
+          </view>
+        </view>
+
+        <view class="cal-drawer">
+          <view class="cal-drawer-head">
+            <text class="cal-drawer-title">{{selectedCalLabel}}</text>
+            <text class="cal-drawer-sub">{{selectedDayItems.length ? selectedDayItems.length + ' 条' : '暂无'}}</text>
+          </view>
+          <view wx:for="{{selectedDayItems}}" wx:key="id" class="compact-card" bindtap="onOpenDetail" data-id="{{item.id}}">
+            <image class="compact-img" src="{{item.photo}}" mode="aspectFill" />
+            <view class="compact-body">
+              <view class="compact-meta">{{item.catIcon}} {{item.mealType}} · {{item.time}}</view>
+              <view class="compact-title">{{item.title}}</view>
+            </view>
+            <text class="arrow-muted">›</text>
+          </view>
+        </view>
+      </block>
+
+      <!-- 视图 3：柔美有机「枝叶」时间轴（点开叶片看详情） -->
+      <block wx:elif="{{homeView === 'timeline'}}">
+        <view class="tree-timeline">
+          <view class="tree-spine"></view>
+          <view wx:for="{{leafGroups}}" wx:key="date" class="tree-day-group">
+            <view class="tree-date-node">
+              <view class="tree-date-pulse"></view>
+              <text>{{item.dot}} {{item.week}}</text>
+            </view>
+
+            <view class="tree-leaves">
+              <view wx:for="{{item.rows}}" wx:for-item="row" wx:key="id" class="leaf-row">
+                <!-- 左侧 -->
+                <view>
+                  <view wx:if="{{row.isLeft}}" class="leaf-card left-shape" bindtap="onOpenDetail" data-id="{{row.item.id}}">
+                    <view class="leaf-img-wrap">
+                      <image class="leaf-img" src="{{row.item.photo}}" mode="aspectFill" lazy-load />
+                      <view class="leaf-grad">
+                        <text class="leaf-title">{{row.item.title}}</text>
+                        <text class="leaf-time">{{row.item.time}}</text>
+                      </view>
+                    </view>
+                  </view>
+                  <view wx:else class="leaf-side-whisper right-align">
+                    <view class="leaf-cat-chip">{{row.item.catIcon}} {{row.item.mealType}}</view>
+                    <text class="leaf-time-echo">{{row.item.time}}</text>
+                  </view>
+                </view>
+
+                <!-- 中央枝干与弯弧小枝丫 -->
+                <view class="leaf-stem-cell">
+                  <view class="twig-arc {{row.isLeft ? 'to-left' : 'to-right'}}"></view>
+                  <view class="leaf-bud"></view>
+                </view>
+
+                <!-- 右侧 -->
+                <view>
+                  <view wx:if="{{!row.isLeft}}" class="leaf-card right-shape" bindtap="onOpenDetail" data-id="{{row.item.id}}">
+                    <view class="leaf-img-wrap">
+                      <image class="leaf-img" src="{{row.item.photo}}" mode="aspectFill" lazy-load />
+                      <view class="leaf-grad">
+                        <text class="leaf-title">{{row.item.title}}</text>
+                        <text class="leaf-time">{{row.item.time}}</text>
+                      </view>
+                    </view>
+                  </view>
+                  <view wx:else class="leaf-side-whisper">
+                    <view class="leaf-cat-chip">{{row.item.catIcon}} {{row.item.mealType}}</view>
+                    <text class="leaf-time-echo">{{row.item.time}}</text>
+                  </view>
+                </view>
+              </view>
+            </view>
+          </view>
+        </view>
+      </block>
+    </view>
+  </block>
+
+  <!-- ==================== 页面 2：Days Matter 纪念日列表 ==================== -->
+  <view wx:elif="{{activePage === 'days'}}" class="subpage-wrap" style="padding-top: {{subpageTopPad}}px;">
+    <view class="subpage-head">
+      <text class="subpage-title">纪念日</text>
+      <view class="subpage-action" bindtap="onOpenDmEditor" data-id="">＋ 新增</view>
+    </view>
+    <view class="dm-list">
+      <view wx:for="{{countdownViews}}" wx:key="id" class="dm-card" bindtap="onOpenDmFocus" data-id="{{item.id}}">
+        <view class="dm-left">
+          <view class="dm-title-row">
+            <text class="dm-title">{{item.title}}</text>
+            <text wx:if="{{item.pinned}}" class="dm-pin-tag">首页</text>
+          </view>
+          <text class="dm-sub">{{item.date}}{{item.repeatYearly ? ' · 每年循环' : ''}}</text>
+        </view>
+        <view class="dm-right" style="background: {{item.themeBg}};">
+          <text class="dm-mode-lbl">{{item.label}}</text>
+          <text class="dm-big-num">{{item.days}}</text>
+          <text class="dm-unit">DAYS</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- ==================== 页面 3：今天吃什么（私房菜决策台） ==================== -->
+  <view wx:elif="{{activePage === 'spin'}}" class="subpage-wrap" style="padding-top: {{subpageTopPad}}px;">
+    <view class="subpage-head">
+      <text class="subpage-title">今天吃什么</text>
+      <text class="subpage-sub">候选 {{spinPoolCount}} 道</text>
+    </view>
+
+    <scroll-view scroll-x class="cat-scroll spin-filter-scroll" enable-flex>
+      <view
+        wx:for="{{spinFilterOptions}}"
+        wx:key="id"
+        class="cat-pill {{spinFilter === item.id ? 'active' : ''}}"
+        bindtap="onSetSpinFilter"
+        data-id="{{item.id}}"
+      >{{item.label}}</view>
+    </scroll-view>
+
+    <view class="spin-stage-card {{isSpinning ? 'shuffling' : ''}}">
+      <block wx:if="{{spinPick}}">
+        <view class="spin-photo-frame" bindtap="onOpenDetail" data-id="{{spinPick.id}}">
+          <image class="spin-photo-full" src="{{spinPick.photo}}" mode="aspectFill" />
+          <view class="spin-photo-scrim"></view>
+          <view class="spin-badge-top">{{spinPick.catIcon}} {{spinPick.mealType}}</view>
+          <view class="spin-photo-cap">
+            <view class="spin-cap-title">{{spinPick.title}}</view>
+            <view class="spin-cap-meta">{{spinPick.date}} · {{spinPick.authorName}} 记录 · 点此看回忆 ›</view>
+          </view>
+        </view>
+        <view wx:if="{{spinPick.note}}" class="spin-note-line">“{{spinPick.note}}”</view>
+      </block>
+      <view wx:else class="dc-empty" style="padding: 60rpx 0;">还没有餐桌记录，先记一道私房菜吧～</view>
+
+      <view class="spin-action-row">
+        <view class="primary-btn flex-1" bindtap="onRunSpin">{{isSpinning ? '🎲 正在翻菜谱…' : '🎲 帮我们摇一道'}}</view>
+        <view wx:if="{{spinPick}}" class="spin-wish-btn" bindtap="onAddSpinToWish">📝 想吃</view>
+      </view>
+    </view>
+
+    <view wx:if="{{spinRecentMeals.length > 0}}" class="space-card" style="margin-top: 22rpx;">
+      <view class="card-h3-row">
+        <text class="card-h3-txt">🍲 我们的私房菜谱墙</text>
+        <text class="card-h3-sub">点选切换预览</text>
+      </view>
+      <view class="spin-mini-grid">
+        <view
+          wx:for="{{spinRecentMeals}}"
+          wx:key="id"
+          class="spin-mini-tile {{spinPick && spinPick.id === item.id ? 'active' : ''}}"
+          bindtap="onPickSpinDish"
+          data-id="{{item.id}}"
+        >
+          <image class="spin-mini-img" src="{{item.photo}}" mode="aspectFill" />
+          <view class="spin-mini-name">{{item.title}}</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- ==================== 页面 4：设置（双人云端小窝 + 外观风格 + 4 槽位底部栏） ==================== -->
+  <view wx:elif="{{activePage === 'settings'}}" class="subpage-wrap" style="padding-top: {{subpageTopPad}}px;">
+    <view class="subpage-head">
+      <text class="subpage-title">设置</text>
+      <view class="cloud-pill {{cloudReady ? 'online' : ''}}" bindtap="onManualCloudRefresh">
+        <text>{{cloudReady ? '🟢 云端已同步' : '🟡 云函数待部署'}}</text>
+      </view>
+    </view>
+
+    <!-- 双人云端小窝（1人独享 / 2人实时同步） -->
+    <view class="space-card">
+      <view class="card-h3-row">
+        <text class="card-h3-txt">👫 双人云端小窝</text>
+        <text class="card-h3-sub">{{memberCount > 1 ? memberCount + ' 人共享中' : '1 人独享 · 可邀请 TA'}}</text>
+      </view>
+
+      <block wx:if="{{cloudReady}}">
+        <view class="setting-inline-row" style="margin-bottom: 18rpx;">
+          <text class="setting-inline-lbl">小窝名称</text>
+          <view class="c-opt active" bindtap="onEditSpaceName">{{spaceName}} ✏️</view>
+        </view>
+
+        <view class="space-code-row">
+          <view class="invite-code-box" bindtap="onCopyInviteCode">
+            <text class="invite-lbl">小窝邀请码（点此复制）</text>
+            <text class="invite-val">{{spaceInviteCode}}</text>
+          </view>
+          <button class="share-invite-btn" open-type="share">💌 微信邀请 TA</button>
+        </view>
+
+        <view class="join-code-row">
+          <input
+            class="pub-input join-in"
+            value="{{joinCodeDraft}}"
+            bindinput="onJoinCodeInput"
+            placeholder="输入 TA 的 6 位邀请码加入"
+            maxlength="6"
+          />
+          <view class="join-go-btn" bindtap="onJoinSpace">加入</view>
+        </view>
+
+        <view wx:if="{{totalRecordCount === 0}}" class="primary-btn green small" style="margin-top: 16rpx;" bindtap="onImportSeedToCloud">
+          {{importingSeed ? '正在同步到云存储…' : '📤 将 10 张初始照片同步到云端'}}
+        </view>
+
+        <view wx:if="{{memberCount > 1}}" class="leave-space-link" bindtap="onLeaveSpace">
+          退出当前共享小窝（回到个人独立空间）
+        </view>
+      </block>
+
+      <view wx:else class="cloud-tip">
+        请在微信开发者工具右键 cloudfunctions 下的 spaceApi 和 xiaowerAi，点击「上传并部署：云端安装依赖」，完成后点右上角刷新即可开启双人实时同步。
+      </view>
+    </view>
+
+    <!-- 外观与风格 -->
+    <view class="space-card">
+      <view class="card-h3">🎨 外观与风格</view>
+      <view class="mode-switch-row">
+        <view class="mode-card {{themeMode === 'light' ? 'active' : ''}}" bindtap="onSetThemeMode" data-mode="light">☀️ 白天模式</view>
+        <view class="mode-card {{themeMode === 'dark' ? 'active' : ''}}" bindtap="onSetThemeMode" data-mode="dark">🌙 夜晚模式</view>
+      </view>
+
+      <view class="setting-inline-row" style="margin-bottom: 18rpx;">
+        <text class="setting-inline-lbl">主题色盘</text>
+        <picker mode="selector" range="{{paletteNames}}" value="{{paletteIndex}}" bindchange="onPickThemePalette">
+          <view class="palette-picker-pill">
+            <view class="palette-picker-dot" style="background: {{currentPaletteObj.swatch}};"></view>
+            <text>{{currentPaletteObj.name}}</text>
+            <text class="palette-picker-arr">▾</text>
+          </view>
+        </picker>
+      </view>
+
+      <view class="setting-inline-row">
+        <text class="setting-inline-lbl">卡片圆角风格</text>
+        <view class="inline-chips">
+          <view class="c-opt {{themeRadius === 'soft' ? 'active' : ''}}" bindtap="onSetThemeRadius" data-radius="soft">温润柔圆</view>
+          <view class="c-opt {{themeRadius === 'sharp' ? 'active' : ''}}" bindtap="onSetThemeRadius" data-radius="sharp">极简利落</view>
+        </view>
+      </view>
+
+      <view class="setting-inline-row">
+        <text class="setting-inline-lbl">体验视角（双人测试）</text>
+        <view class="c-opt active" bindtap="onToggleRole">当前：{{currentRoleName}} ⇄</view>
+      </view>
+    </view>
+
+    <!-- 4 槽位可视化底部栏自定义 -->
+    <view class="space-card">
+      <view class="card-h3-row">
+        <text class="card-h3-txt">🧩 自定义底部栏</text>
+        <text class="card-h3-sub">点槽位替换或左右移位</text>
+      </view>
+
+      <view class="dock-preview-slots">
+        <view
+          class="slot-box {{editingSlotIdx === 0 ? 'editing' : ''}}"
+          bindtap="onSelectDockSlot"
+          data-idx="0"
+        >
+          <text class="s-ico">{{dockSlotItems[0].ico}}</text>
+          <text class="s-name">{{dockSlotItems[0].name}}</text>
+        </view>
+        <view
+          class="slot-box {{editingSlotIdx === 1 ? 'editing' : ''}}"
+          bindtap="onSelectDockSlot"
+          data-idx="1"
+        >
+          <text class="s-ico">{{dockSlotItems[1].ico}}</text>
+          <text class="s-name">{{dockSlotItems[1].name}}</text>
+        </view>
+        <view class="slot-plus">+</view>
+        <view
+          class="slot-box {{editingSlotIdx === 2 ? 'editing' : ''}}"
+          bindtap="onSelectDockSlot"
+          data-idx="2"
+        >
+          <text class="s-ico">{{dockSlotItems[2].ico}}</text>
+          <text class="s-name">{{dockSlotItems[2].name}}</text>
+        </view>
+        <view
+          class="slot-box {{editingSlotIdx === 3 ? 'editing' : ''}}"
+          bindtap="onSelectDockSlot"
+          data-idx="3"
+        >
+          <text class="s-ico">{{dockSlotItems[3].ico}}</text>
+          <text class="s-name">{{dockSlotItems[3].name}}</text>
+        </view>
+      </view>
+
+      <view class="slot-reorder">
+        <view class="slot-move-btn" bindtap="onMoveDockSlot" data-delta="-1">← 左移槽位</view>
+        <view class="slot-move-btn" bindtap="onMoveDockSlot" data-delta="1">右移槽位 →</view>
+      </view>
+
+      <view class="dock-pool-grid">
+        <view
+          wx:for="{{dockPoolItems}}"
+          wx:key="id"
+          class="pool-chip {{item.isCurrent ? 'in-use' : ''}}"
+          bindtap="onAssignDockModule"
+          data-id="{{item.id}}"
+        >{{item.ico}} {{item.name}}{{item.inUse && !item.isCurrent ? ' ·' : ''}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- ==================== 页面 5：双人心愿单 ==================== -->
+  <view wx:elif="{{activePage === 'wishlist'}}" class="subpage-wrap" style="padding-top: {{subpageTopPad}}px;">
+    <view class="subpage-head">
+      <text class="subpage-title">心愿单</text>
+      <text class="subpage-sub">已完成 {{wishDoneCount}} / {{wishTotalCount}}</text>
+    </view>
+
+    <!-- 进度胶囊卡 -->
+    <view class="wish-hero-card">
+      <view class="wish-hero-top">
+        <view>
+          <view class="wish-hero-title">我们的共同清单 ✨</view>
+          <view class="wish-hero-sub">{{wishTotalCount > wishDoneCount ? '还有 ' + (wishTotalCount - wishDoneCount) + ' 个小心愿等我们一起打卡' : '清单已全部实现，再来许新愿望吧！'}}</view>
+        </view>
+        <view class="wish-hero-badge">{{wishDoneCount}}/{{wishTotalCount}}</view>
+      </view>
+      <view class="wish-prog-track">
+        <view class="wish-prog-fill" style="{{wishProgressStyle}}"></view>
+      </view>
+    </view>
+
+    <!-- 输入 + 灵感快捷词 -->
+    <view class="wish-add-row">
+      <input class="pub-input flex-1" value="{{wishDraft}}" bindinput="onWishInput" confirm-type="done" bindconfirm="onAddWish" placeholder="写下下次想一起做的事…" />
+      <view class="subpage-action" bindtap="onAddWish">＋ 许愿</view>
+    </view>
+
+    <scroll-view scroll-x class="cat-scroll wish-preset-scroll" enable-flex>
+      <view
+        wx:for="{{wishPresets}}"
+        wx:key="*this"
+        class="wish-preset-chip"
+        bindtap="onQuickAddWish"
+        data-text="{{item}}"
+      >＋ {{item}}</view>
+    </scroll-view>
+
+    <!-- 筛选分段 -->
+    <view class="seg-bar" style="margin: 18rpx 0 20rpx;">
+      <view class="seg-btn {{wishFilter === 'all' ? 'active' : ''}}" bindtap="onSetWishFilter" data-filter="all">全部</view>
+      <view class="seg-btn {{wishFilter === 'todo' ? 'active' : ''}}" bindtap="onSetWishFilter" data-filter="todo">待实现</view>
+      <view class="seg-btn {{wishFilter === 'done' ? 'active' : ''}}" bindtap="onSetWishFilter" data-filter="done">已实现</view>
+    </view>
+
+    <!-- 精致清单卡片 -->
+    <block wx:if="{{filteredWishlist.length > 0}}">
+      <view wx:for="{{filteredWishlist}}" wx:key="id" class="wish-card {{item.done ? 'done' : ''}}" bindtap="onToggleWish" data-id="{{item.id}}">
+        <view class="wish-check {{item.done ? 'checked' : ''}}">
+          <text wx:if="{{item.done}}">✓</text>
+        </view>
+        <text class="wish-txt flex-1">{{item.text}}</text>
+        <view class="wish-del" catchtap="onDeleteWish" data-id="{{item.id}}">×</view>
+      </view>
+    </block>
+    <view wx:else class="space-card center-card">
+      <view class="dc-empty">这一栏暂时空空的，点上方灵感胶囊快速加一条吧～</view>
+    </view>
+  </view>
+
+  <!-- ==================== 页面 6：回忆统计看板 ==================== -->
+  <view wx:elif="{{activePage === 'stats'}}" class="subpage-wrap" style="padding-top: {{subpageTopPad}}px;">
+    <view class="subpage-head">
+      <text class="subpage-title">回忆统计</text>
+      <text class="subpage-sub">{{spaceName}}</text>
+    </view>
+
+    <!-- 2x2 KPI 卡片墙 -->
+    <view class="kpi-bento">
+      <view class="kpi-tile accent">
+        <text class="kpi-lbl">累计记录</text>
+        <view class="kpi-val-row"><text class="kpi-num">{{totalRecordCount}}</text><text class="kpi-unit">条</text></view>
+      </view>
+      <view class="kpi-tile">
+        <text class="kpi-lbl">点亮天数</text>
+        <view class="kpi-val-row"><text class="kpi-num">{{activeDaysCount}}</text><text class="kpi-unit">天</text></view>
+      </view>
+      <view class="kpi-tile">
+        <text class="kpi-lbl">收获心动</text>
+        <view class="kpi-val-row"><text class="kpi-num">{{totalLikesCount}}</text><text class="kpi-unit">♥</text></view>
+      </view>
+      <view class="kpi-tile">
+        <text class="kpi-lbl">互动留言</text>
+        <view class="kpi-val-row"><text class="kpi-num">{{totalCommentsCount}}</text><text class="kpi-unit">句</text></view>
+      </view>
+    </view>
+
+    <!-- 双人记录贡献 -->
+    <view wx:if="{{memberStats.length > 0}}" class="space-card">
+      <view class="card-h3-row">
+        <text class="card-h3-txt">👫 双人记录贡献</text>
+        <text class="card-h3-sub">谁更爱定格日常</text>
+      </view>
+      <view wx:for="{{memberStats}}" wx:key="openid" class="member-stat-row">
+        <view class="ms-av" style="background: {{item.bg}};">
+          <image wx:if="{{item.avatar}}" class="full-img" src="{{item.avatar}}" mode="aspectFill" />
+          <text wx:else>{{item.short}}</text>
+        </view>
+        <view class="ms-body flex-1">
+          <view class="stat-row-top">
+            <text class="ms-name">{{item.name}}</text>
+            <text class="ms-val">{{item.count}} 条 · {{item.pct}}%</text>
+          </view>
+          <view class="stat-track">
+            <view class="stat-fill" style="{{item.barStyle}}"></view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 分类分布 -->
+    <view class="space-card">
+      <view class="card-h3-row">
+        <text class="card-h3-txt">🗂️ 分类分布</text>
+        <text class="card-h3-sub">共 {{totalRecordCount}} 条</text>
+      </view>
+      <view wx:for="{{statRows}}" wx:key="id" class="stat-row">
+        <view class="stat-row-top">
+          <text>{{item.icon}} {{item.name}}</text>
+          <text>{{item.count}} 条 · {{item.pct}}%</text>
+        </view>
+        <view class="stat-track">
+          <view class="stat-fill" style="{{item.barStyle}}"></view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 活跃时段柱状图 -->
+    <view class="space-card">
+      <view class="card-h3-row">
+        <text class="card-h3-txt">🕰️ 记录时段节律</text>
+        <text class="card-h3-sub">你们最常在何时拍照</text>
+      </view>
+      <view class="slot-chart">
+        <view wx:for="{{timeSlotStats}}" wx:key="id" class="slot-col">
+          <text class="slot-cnt">{{item.count}}</text>
+          <view class="slot-bar-track">
+            <view class="slot-bar-fill" style="{{item.barStyle}}"></view>
+          </view>
+          <text class="slot-ico">{{item.icon}}</text>
+          <text class="slot-lbl">{{item.label}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 热门标签云 -->
+    <view wx:if="{{topTags.length > 0}}" class="space-card">
+      <view class="card-h3-row">
+        <text class="card-h3-txt">🏷️ 高频回忆标签</text>
+        <text class="card-h3-sub">TOP {{topTags.length}}</text>
+      </view>
+      <view class="tag-cloud">
+        <view wx:for="{{topTags}}" wx:key="name" class="tag-cloud-pill">
+          <text>{{item.name}}</text>
+          <text class="tag-cloud-cnt">{{item.count}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- ==================== 页面 7：回忆盲盒（拍立得时光胶囊） ==================== -->
+  <view wx:elif="{{activePage === 'blindbox'}}" class="subpage-wrap" style="padding-top: {{subpageTopPad}}px;">
+    <view class="subpage-head">
+      <text class="subpage-title">回忆盲盒</text>
+      <text class="subpage-sub">随机翻开旧时光</text>
+    </view>
+
+    <view wx:if="{{blindPick}}" class="polaroid-card {{blindShuffling ? 'shuffling' : ''}}">
+      <view class="polaroid-top-bar">
+        <view class="polaroid-ago-pill">⏳ {{blindDaysAgoLabel}}</view>
+        <view class="polaroid-cat-pill">{{blindPick.catIcon}} {{blindPick.catName}}</view>
+      </view>
+
+      <view class="polaroid-photo-wrap" bindtap="onOpenDetail" data-id="{{blindPick.id}}">
+        <image class="polaroid-img" src="{{blindPick.photo}}" mode="aspectFill" />
+        <view wx:if="{{blindPick.isLive}}" class="tile-live-pill">◎ LIVE</view>
+      </view>
+
+      <view class="polaroid-caption">
+        <view class="polaroid-title-row">
+          <text class="polaroid-title">{{blindPick.title}}</text>
+          <view class="polaroid-author-pill">
+            <view class="pa-av" style="background: {{blindPick.authorBg}};">
+              <image wx:if="{{blindPick.authorAvatar}}" class="full-img" src="{{blindPick.authorAvatar}}" mode="aspectFill" />
+              <text wx:else>{{blindPick.authorShort}}</text>
+            </view>
+            <text>{{blindPick.authorName}}</text>
+          </view>
+        </view>
+        <view class="polaroid-note">{{blindPick.note}}</view>
+        <view class="polaroid-stamp">{{blindPick.date}} {{blindPick.dateWeek}} · {{blindPick.time}}</view>
+      </view>
+
+      <view class="blind-action-row">
+        <view class="blind-sec-btn {{blindPick.likedByMe ? 'liked' : ''}}" bindtap="onToggleLike" data-id="{{blindPick.id}}">
+          {{blindPick.likedByMe ? '♥ 已心动' : '♡ 心动'}}
+        </view>
+        <view class="blind-sec-btn" bindtap="onOpenDetail" data-id="{{blindPick.id}}">📖 看详情</view>
+        <view class="primary-btn dark flex-1" bindtap="onNextBlindbox">{{blindShuffling ? '✨ 翻找中…' : '🎁 再拆一个'}}</view>
+      </view>
+    </view>
+
+    <!-- 刚刚拆过的回忆胶片条 -->
+    <view wx:if="{{blindHistory.length > 0}}" class="space-card" style="margin-top: 22rpx;">
+      <view class="card-h3-row">
+        <text class="card-h3-txt">🎞️ 刚刚拆过的回忆</text>
+        <text class="card-h3-sub">点按回看</text>
+      </view>
+      <view class="blind-hist-row">
+        <view
+          wx:for="{{blindHistory}}"
+          wx:key="id"
+          class="blind-hist-item"
+          bindtap="onPickBlindHistory"
+          data-id="{{item.id}}"
+        >
+          <image class="blind-hist-img" src="{{item.photo}}" mode="aspectFill" />
+          <view class="blind-hist-title">{{item.title}}</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- ==================== Days Matter 单卡大屏独立展示 ==================== -->
+  <view
+    wx:if="{{showDmFocus && dmFocusView}}"
+    class="dm-focus-overlay"
+    style="background: {{dmFocusView.themeBg}}; padding-top: {{subpageTopPad}}px;"
+  >
+    <view class="dm-focus-nav">
+      <view class="dm-glass-btn" bindtap="onCloseDmFocus">‹ 返回</view>
+      <view class="dm-nav-right">
+        <view class="dm-glass-btn" bindtap="onPinCountdown" data-id="{{dmFocusView.id}}">{{dmFocusView.pinned ? '★ 已置顶' : '☆ 置顶首页'}}</view>
+        <view class="dm-glass-btn" bindtap="onOpenDmEditor" data-id="{{dmFocusView.id}}">编辑</view>
+      </view>
+    </view>
+
+    <view class="dm-focus-body">
+      <view class="dm-plaque">
+        <view class="dm-plaque-head" style="background: {{dmFocusView.themeHead}};">{{dmFocusView.prefix}}</view>
+        <view class="dm-plaque-num-wrap">
+          <view class="dm-plaque-fold"></view>
+          <text class="dm-plaque-num" style="color: {{dmFocusView.themeHead}};">{{dmFocusView.days}}</text>
+          <view class="dm-plaque-unit">DAYS</view>
+        </view>
+        <view class="dm-plaque-foot">
+          <view>目标日：{{dmFocusView.fullDate}}</view>
+          <view class="dm-plaque-extra">{{dmFocusView.extra}}</view>
+        </view>
+      </view>
+
+      <view class="dm-focus-dots">
+        <view
+          wx:for="{{countdownViews}}"
+          wx:key="id"
+          class="dm-focus-dot {{item.id === dmFocusView.id ? 'active' : ''}}"
+          bindtap="onOpenDmFocus"
+          data-id="{{item.id}}"
+        ></view>
+      </view>
+    </view>
+  </view>
+
+  <!-- ==================== 可自由拖动的小狗圆球浮窗「小wer」 ==================== -->
+  <movable-area class="wer-drag-area">
+    <movable-view
+      class="wer-dog-mover"
+      direction="all"
+      inertia="{{true}}"
+      x="{{werOrbX}}"
+      y="{{werOrbY}}"
+      bindtouchstart="onWerOrbTouchStart"
+      bindchange="onWerOrbMove"
+    >
+      <view class="wer-dog-fab {{werTucked ? 'tucked' : ''}}" bindtap="onTapWerOrb">
+        <image class="wer-dog-img" src="/assets/icons/xiaower-dog.png" mode="aspectFit" />
+        <view class="wer-tuck-dot" catchtap="onToggleWerTuck">›</view>
+      </view>
+    </movable-view>
+  </movable-area>
+
+  <!-- 拖动区域独立于标题栏按钮、滚动区和发送按钮 -->
+  <view wx:if="{{showWerPanel}}" class="wer-float-panel {{werAdjusting ? 'adjusting' : ''}}" style="left: {{werPanelLeft}}px; top: {{werPanelTop}}px; width: {{werPanelWidth}}px; height: {{werPanelHeight}}px;">
+    <view class="wer-drag-bar-wrap" data-mode="move" catchtouchstart="onWerGestureStart" catchtouchmove="onWerGestureMove" catchtouchend="onWerGestureEnd" catchtouchcancel="onWerGestureEnd">
+      <view class="wer-drag-bar"></view>
+    </view>
+    <view class="wer-head">
+      <view class="wer-head-left" data-mode="move" catchtouchstart="onWerGestureStart" catchtouchmove="onWerGestureMove" catchtouchend="onWerGestureEnd" catchtouchcancel="onWerGestureEnd">
+        <image class="wer-head-dog" src="/assets/icons/xiaower-dog.png" mode="aspectFit" />
+        <view class="wer-head-copy">
+          <view class="wer-name">小wer</view>
+          <view wx:if="{{werAdjusting}}" class="wer-sub">{{werPanelWidth}} × {{werPanelHeight}} px</view>
+          <view wx:else class="wer-sub">{{werQueued ? '排队中 · ' + werQueued + ' 条' : werBusy ? '处理中 · 可继续发图' : werPanelWidth >= 300 ? '拖动标题 · 右下角调大小' : '拖动标题移动'}}</view>
+        </view>
+      </view>
+      <view class="wer-head-btns">
+        <view class="wer-size-btn" catchtap="onOpenWerSize">尺寸</view>
+        <view class="close-x small" catchtap="onResetWerChat" aria-label="清空对话">↺</view>
+        <view class="close-x small" catchtap="onCloseWerPanel" aria-label="关闭小wer">×</view>
+      </view>
+    </view>
+
+    <scroll-view scroll-y class="wer-chat" scroll-into-view="{{werMessages.length ? werMessages[werMessages.length - 1].id : ''}}">
+      <!-- 首次载入：小狗欢迎态 + 动态推荐建议 -->
+      <view wx:if="{{werMessages.length === 0}}" class="wer-welcome-box">
+        <view class="wer-welcome-dog">
+          <image class="wer-welcome-img" src="/assets/icons/xiaower-dog.png" mode="aspectFit" />
+        </view>
+        <view class="wer-welcome-title">汪～我是小wer</view>
+        <view class="wer-welcome-sub">发张照片我帮你识图建档，或者试试这样问我：</view>
+        <view class="wer-dyn-suggs">
+          <view
+            wx:for="{{werDynamicSuggs}}"
+            wx:key="label"
+            class="wer-sugg-card"
+            bindtap="onTapWerSugg"
+            data-query="{{item.query}}"
+          >
+            <text class="sugg-txt">{{item.icon}} {{item.label}}</text>
+            <text class="arrow-muted">›</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 对话流 -->
+      <block wx:else>
+        <view wx:for="{{werMessages}}" wx:key="id" id="{{item.id}}" class="w-msg {{item.who}}">
+          <image wx:if="{{item.who === 'me' && item.photo}}" class="msg-thumb" src="{{item.photo}}" mode="aspectFill" />
+          <text>{{item.text}}</text>
+          <view wx:if="{{item.retry && !item.saved && !item.saving}}" class="wer-retry" bindtap="onRetryWerPhoto" data-id="{{item.id}}">重试这张照片</view>
+
+          <!-- 可直接修改的建档草稿确认卡 -->
+          <view wx:if="{{item.type === 'draft'}}" class="wer-draft-card">
+            <view class="wer-draft-top">
+              <view class="wer-draft-photo" bindtap="onPatchDraftPhoto" data-id="{{item.id}}">
+                <image wx:if="{{item.draft.photo}}" class="full-img" src="{{item.draft.photo}}" mode="aspectFill" />
+                <view wx:else class="draft-no-img">
+                  <text>＋</text>
+                  <text>补图</text>
+                </view>
+              </view>
+              <view class="draft-info">
+                <input
+                  wx:if="{{!item.saved}}"
+                  class="draft-edit-title"
+                  value="{{item.draft.title}}"
+                  bindinput="onEditDraftTitle"
+                  data-id="{{item.id}}"
+                  placeholder="点击修改标题"
+                />
+                <view wx:else class="draft-title">{{item.draft.title}}</view>
+
+                <!-- 日期与时间直接点选修改 -->
+                <view wx:if="{{!item.saved}}" class="draft-dt-row">
+                  <picker mode="date" value="{{item.draft.date}}" bindchange="onEditDraftDate" data-id="{{item.id}}">
+                    <view class="draft-dt-pill">📅 {{item.draft.date}}</view>
+                  </picker>
+                  <picker mode="time" value="{{item.draft.time}}" bindchange="onEditDraftTime" data-id="{{item.id}}">
+                    <view class="draft-dt-pill">⏰ {{item.draft.time}}</view>
+                  </picker>
+                </view>
+                <view wx:else class="draft-meta">{{item.draft.catIcon}} {{item.draft.catName}} · {{item.draft.date}} {{item.draft.time}}</view>
+              </view>
+            </view>
+
+            <!-- 智能建议新建分类一键按钮 -->
+            <view
+              wx:if="{{!item.saved && item.draft.suggestedNewCategory}}"
+              class="draft-suggest-cat"
+              bindtap="onApplySuggestedCat"
+              data-id="{{item.id}}"
+            >＋ 新建并使用「{{item.draft.suggestedNewCategory.icon}} {{item.draft.suggestedNewCategory.name}}」分类</view>
+
+            <!-- 分类直接点选切换 -->
+            <view wx:if="{{!item.saved}}" class="draft-cat-row">
+              <view
+                wx:for="{{catManageList}}"
+                wx:for-item="catOpt"
+                wx:key="id"
+                class="draft-cat-chip {{item.draft.categoryId === catOpt.id ? 'active' : ''}}"
+                bindtap="onEditDraftCat"
+                data-id="{{item.id}}"
+                data-cat="{{catOpt.id}}"
+              >{{catOpt.icon}} {{catOpt.name}}</view>
+            </view>
+
+            <!-- 描述直接修改 -->
+            <input
+              wx:if="{{!item.saved}}"
+              class="draft-edit-note"
+              value="{{item.draft.note}}"
+              bindinput="onEditDraftNote"
+              data-id="{{item.id}}"
+              placeholder="点击补充或修改描述…"
+            />
+            <view wx:else class="draft-note" style="margin-bottom: 12rpx;">{{item.draft.note}}</view>
+
+            <view wx:if="{{item.saved}}" class="primary-btn green small" bindtap="onEditSavedWerRecord" data-id="{{item.id}}">✓ 已存入画册 · 编辑</view>
+            <view wx:else class="primary-btn green small" bindtap="onCommitWerDraft" data-id="{{item.id}}">{{item.saving ? '正在存入…' : '一键确认存入'}}</view>
+          </view>
+
+          <!-- 模糊回忆命中卡片 -->
+          <view wx:if="{{item.type === 'hits'}}" class="wer-hits">
+            <view
+              wx:for="{{item.hits}}"
+              wx:for-item="h"
+              wx:key="id"
+              class="wer-hit-item"
+              bindtap="onOpenDetail"
+              data-id="{{h.id}}"
+            >
+              <image class="wer-hit-img" src="{{h.photo}}" mode="aspectFill" />
+              <view class="wer-hit-info">
+                <view class="wer-hit-title">{{h.title}}</view>
+                <view class="wer-hit-sub">{{h.date}} {{h.time}}</view>
+              </view>
+            </view>
+          </view>
+        </view>
+      </block>
+    </scroll-view>
+
+    <!-- 极简单行毛玻璃输入胶囊（无固定快捷词条） -->
+    <view class="wer-input-area">
+      <view wx:if="{{werPendingPhoto}}" class="wer-attach-preview">
+        <image class="attach-img" src="{{werPendingPhoto}}" mode="aspectFill" />
+        <text class="attach-txt">{{werPendingIsLive ? '◎ LIVE 实况' : '已选照片'}}（{{werPendingDate}} {{werPendingTime}}）</text>
+        <view class="close-x tiny" bindtap="onClearWerAttach">×</view>
+      </view>
+      <view class="wer-compose-row">
+        <view class="wer-capsule-bar">
+          <view class="wer-pic-btn" bindtap="onPickWerPhoto">🖼️</view>
+          <input
+            class="wer-input"
+            value="{{werInput}}"
+            bindinput="onWerInput"
+            confirm-type="send"
+            bindconfirm="onSendWer"
+            placeholder="{{werPanelWidth >= 320 ? '发照片，或问问小wer…' : '问问小wer…'}}"
+          />
+          <view class="wer-send" bindtap="onSendWer">↑</view>
+        </view>
+        <view class="wer-resize-grip" data-mode="resize" aria-label="拖动调整窗口大小" catchtouchstart="onWerGestureStart" catchtouchmove="onWerGestureMove" catchtouchend="onWerGestureEnd" catchtouchcancel="onWerGestureEnd">
+          <view class="grip-line l1"></view>
+          <view class="grip-line l2"></view>
+          <view class="grip-line l3"></view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{showWerPanel && showWerSize}}" class="sheet-mask high-z" bindtap="onCloseWerSize">
+    <view class="sheet wer-size-sheet" catchtap="noop">
+      <view class="sheet-head">
+        <text class="sheet-title">小wer 窗口尺寸</text>
+        <view class="wer-default-btn" bindtap="onRestoreWerDefault">恢复默认</view>
+      </view>
+      <view class="wer-size-label"><text>宽度</text><text>{{werPanelWidth}} px</text></view>
+      <slider wx:if="{{werBounds.maxW > werBounds.minW}}" data-axis="width" min="{{werBounds.minW}}" max="{{werBounds.maxW}}" value="{{werPanelWidth}}" bindchanging="onWerSizeSlider" bindchange="onWerSizeSlider" block-size="22" activeColor="#D46C84" />
+      <view class="wer-size-label"><text>高度</text><text>{{werPanelHeight}} px</text></view>
+      <slider wx:if="{{werBounds.maxH > werBounds.minH}}" data-axis="height" min="{{werBounds.minH}}" max="{{werBounds.maxH}}" value="{{werPanelHeight}}" bindchanging="onWerSizeSlider" bindchange="onWerSizeSlider" block-size="22" activeColor="#D46C84" />
+      <view class="primary-btn" bindtap="onCloseWerSize">完成</view>
+    </view>
+  </view>
+
+  <!-- ==================== 动态自定义底部栏 ==================== -->
+  <view class="bottom-dock">
+    <view
+      wx:for="{{dockLeft}}"
+      wx:key="id"
+      class="dock-btn {{activePage === item.id ? 'active' : ''}}"
+      bindtap="onOpenPage"
+      data-id="{{item.id}}"
+    >
+      <text class="dock-ico">{{item.ico}}</text>
+      <text>{{item.name}}</text>
+    </view>
+
+    <view class="dock-add" bindtap="onOpenPublish">+</view>
+
+    <view
+      wx:for="{{dockRight}}"
+      wx:key="id"
+      class="dock-btn {{activePage === item.id ? 'active' : ''}}"
+      bindtap="onOpenPage"
+      data-id="{{item.id}}"
+    >
+      <text class="dock-ico">{{item.ico}}</text>
+      <text>{{item.name}}</text>
+    </view>
+  </view>
+
+  <!-- ==================== 弹窗 1：沉浸画廊级详情页 ==================== -->
+  <view wx:if="{{showDetail && detailItem}}" class="sheet-mask" bindtap="onCloseDetail">
+    <view class="sheet detail-sheet-full" catchtap="noop">
+      <view class="detail-hero-box">
+        <video
+          wx:if="{{detailItem.isLive && detailItem.video && detailPlayingLive}}"
+          class="detail-hero-img"
+          src="{{detailItem.video}}"
+          autoplay="{{true}}"
+          controls="{{false}}"
+          show-center-play-btn="{{false}}"
+          object-fit="cover"
+          bindended="onLiveEnded"
+          bindtap="onToggleLivePlay"
+        />
+        <image
+          wx:else
+          class="detail-hero-img"
+          src="{{detailItem.photo}}"
+          binderror="onDetailPhotoError"
+          mode="aspectFill"
+          bindtap="onPreviewPhoto"
+          bindlongpress="onToggleLivePlay"
+          data-src="{{detailItem.photo}}"
+        />
+        <view wx:if="{{detailPhotoFailed && !detailPlayingLive}}" class="detail-no-photo" catchtap="onOpenEditRecord">照片未能加载，点此编辑或换图</view>
+        <view class="detail-hero-top">
+          <view class="detail-top-left-chips">
+            <view class="detail-glass-chip">{{detailItem.catIcon}} {{detailItem.mealType}}</view>
+            <view wx:if="{{detailItem.isLive && detailItem.video}}" class="detail-live-btn {{detailPlayingLive ? 'playing' : ''}}" catchtap="onToggleLivePlay">
+              {{detailPlayingLive ? '◎ 播放中 · 点按停止' : '◎ LIVE · 点按播放'}}
+            </view>
+          </view>
+          <view class="detail-top-right">
+            <view class="detail-close-btn detail-edit-btn" catchtap="onOpenEditRecord">编辑</view>
+            <view wx:if="{{detailItem.canDelete}}" class="detail-close-btn" style="font-size: 24rpx;" catchtap="onDeleteRecord">🗑</view>
+            <view class="detail-close-btn" catchtap="onCloseDetail">×</view>
+          </view>
+        </view>
+        <view class="detail-hero-bottom">
+          <text>{{detailItem.authorName}} 记录</text>
+          <text>{{detailItem.date}} {{detailItem.dateWeek}} · {{detailItem.time}}</text>
+        </view>
+      </view>
+
+      <view class="detail-content">
+        <view class="detail-title-row">
+          <text class="detail-title">{{detailItem.title}}</text>
+          <view class="detail-heart-btn {{detailItem.likedByMe ? 'liked' : ''}}" bindtap="onToggleLike" data-id="{{detailItem.id}}">
+            <text>{{detailItem.likedByMe ? '♥' : '♡'}} {{detailItem.likeCount}}</text>
+          </view>
+        </view>
+
+        <view class="detail-note">{{detailItem.note}}</view>
+
+        <view class="detail-tags-plain">
+          <text wx:for="{{detailItem.tags}}" wx:key="*this" class="detail-tag-txt">{{item}}</text>
+        </view>
+
+        <view class="detail-divider"></view>
+
+        <view class="detail-comments-list">
+          <block wx:if="{{detailItem.displayComments.length > 0}}">
+            <view wx:for="{{detailItem.displayComments}}" wx:key="index" class="dc-item">
+              <view class="dc-av" style="background: {{item.authorBg}};">
+                <image wx:if="{{item.authorAvatar}}" class="full-img" src="{{item.authorAvatar}}" mode="aspectFill" />
+                <text wx:else>{{item.authorShort}}</text>
+              </view>
+              <view class="dc-bubble">
+                <text class="dc-author">{{item.authorName}}</text>
+                <text>{{item.text}}</text>
+                <view
+                  class="dc-plus-pill {{item.plusCount > 0 ? 'hot' : ''}}"
+                  catchtap="onEchoComment"
+                  data-text="{{item.text}}"
+                >{{item.plusCount > 0 ? '+' + item.plusCount : '+1'}}</view>
+              </view>
+            </view>
+          </block>
+          <view wx:else class="dc-empty">写一句悄悄话留给这一刻…</view>
+        </view>
+
+        <view class="detail-input-pill">
+          <input
+            class="detail-input"
+            value="{{commentDraft}}"
+            bindinput="onCommentInput"
+            confirm-type="send"
+            bindconfirm="onSubmitComment"
+            placeholder="以「{{currentRoleName}}」留一句…"
+          />
+          <view class="detail-quick-emoji" bindtap="onQuickEmojiComment" data-text="下次还想这样 🤤">🤤</view>
+          <view class="detail-quick-emoji" bindtap="onQuickEmojiComment" data-text="超喜欢这一刻 ♥">♥</view>
+          <view class="wer-send small" bindtap="onSubmitComment">↑</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- ==================== 弹窗 2：3 秒极速发布 ==================== -->
+  <view wx:if="{{showPublish}}" class="sheet-mask" bindtap="onClosePublish">
+    <view class="sheet" catchtap="noop">
+      <view class="sheet-handle"></view>
+      <view class="sheet-head">
+        <text class="sheet-title">记一笔</text>
+        <view class="close-x" bindtap="onClosePublish">×</view>
+      </view>
+
+      <view class="pub-upload" bindtap="onChoosePubPhoto">
+        <block wx:if="{{pubPhoto}}">
+          <image class="pub-preview" src="{{pubPhoto}}" mode="aspectFill" />
+          <view wx:if="{{pubIsLive}}" class="pub-live-tag">◎ LIVE 实况</view>
+        </block>
+        <view wx:else class="pub-empty">
+          <text class="pub-cam">📸</text>
+          <text class="pub-hint">选择照片或实况短视频（◎ LIVE）</text>
+        </view>
+      </view>
+
+      <view wx:if="{{pubPhoto}}" class="primary-btn green small" style="margin-bottom: 20rpx;" bindtap="onPubAutoFill">
+        {{pubAiLoading ? '🐶 小wer 正在识别照片…' : '🐶 小wer 一键识图填表'}}
+      </view>
+
+      <view class="chip-select" style="margin-bottom: 18rpx;">
+        <view
+          wx:for="{{pubCatOptions}}"
+          wx:key="id"
+          class="c-opt {{item.active ? 'active' : ''}}"
+          bindtap="onPickPubCat"
+          data-id="{{item.id}}"
+        >{{item.icon}} {{item.name}}</view>
+        <view class="c-opt manage-opt" bindtap="onOpenCatMgr">✏️ 编辑分类</view>
+      </view>
+
+      <view class="picker-grid">
+        <picker mode="date" value="{{pubDate}}" bindchange="onPubDateChange" class="picker-box">
+          <view class="picker-val">{{pubDate}}</view>
+        </picker>
+        <picker mode="time" value="{{pubTime}}" bindchange="onPubTimeChange" class="picker-box">
+          <view class="picker-val">{{pubTime}}</view>
+        </picker>
+      </view>
+
+      <input class="pub-input" value="{{pubTitle}}" bindinput="onPubTitleInput" placeholder="标题" />
+      <input class="pub-input" value="{{pubNote}}" bindinput="onPubNoteInput" placeholder="写一句感受…" />
+      <input class="pub-input" value="{{pubTagsText}}" bindinput="onPubTagsInput" placeholder="标签（空格分隔，如 #日常 #可爱）" />
+
+      <view class="primary-btn" bindtap="onSubmitPublish">{{pubSubmitting ? '正在上传保存…' : '存入画册'}}</view>
+    </view>
+  </view>
+
+  <!-- ==================== 弹窗 3：极简换封面 ==================== -->
+  <view wx:if="{{showCover}}" class="sheet-mask" bindtap="onCloseCover">
+    <view class="sheet" catchtap="noop">
+      <view class="sheet-handle"></view>
+      <view class="sheet-head">
+        <text class="sheet-title">封面</text>
+        <view class="close-x" bindtap="onCloseCover">×</view>
+      </view>
+
+      <view class="seg-bar" style="margin-bottom: 24rpx;">
+        <view class="seg-btn {{coverTab === 'slideshow' ? 'active' : ''}}" bindtap="onSwitchCoverTab" data-tab="slideshow">分类轮播</view>
+        <view class="seg-btn {{coverTab === 'fixed' ? 'active' : ''}}" bindtap="onSwitchCoverTab" data-tab="fixed">已有照片</view>
+        <view class="seg-btn" bindtap="onUploadLocalCover">本地上传</view>
+      </view>
+
+      <view wx:if="{{coverTab === 'slideshow'}}" class="chip-select">
+        <view
+          wx:for="{{coverCatChips}}"
+          wx:key="id"
+          class="c-opt {{item.active ? 'active' : ''}}"
+          bindtap="onToggleCoverCat"
+          data-id="{{item.id}}"
+        >{{item.icon}} {{item.name}}</view>
+      </view>
+
+      <block wx:else>
+        <view class="chip-select" style="margin-bottom: 18rpx;">
+          <view class="c-opt {{coverPickCat === 'all' ? 'active' : ''}}" bindtap="onFilterCoverPick" data-id="all">全部</view>
+          <view
+            wx:for="{{catManageList}}"
+            wx:key="id"
+            class="c-opt {{coverPickCat === item.id ? 'active' : ''}}"
+            bindtap="onFilterCoverPick"
+            data-id="{{item.id}}"
+          >{{item.icon}} {{item.name}}</view>
+        </view>
+        <scroll-view scroll-y class="bg-pick-scroll">
+          <view class="bg-pick-grid">
+            <view
+              wx:for="{{coverPhotoChoices}}"
+              wx:key="id"
+              class="bg-pick-item {{item.active ? 'active' : ''}}"
+              bindtap="onPickFixedCover"
+              data-photo="{{item.photo}}"
+              data-fileid="{{item.fileId}}"
+            >
+              <image class="full-img" src="{{item.photo}}" mode="aspectFill" />
+              <view wx:if="{{item.active}}" class="bg-pick-check">✓</view>
+            </view>
+          </view>
+        </scroll-view>
+      </block>
+    </view>
+  </view>
+
+  <!-- ==================== 弹窗 4：极简换头像 ==================== -->
+  <view wx:if="{{showAvatar}}" class="sheet-mask" bindtap="onCloseAvatar">
+    <view class="sheet" catchtap="noop">
+      <view class="sheet-handle"></view>
+      <view class="sheet-head">
+        <text class="sheet-title">头像</text>
+        <view class="close-x" bindtap="onCloseAvatar">×</view>
+      </view>
+      <view class="avatar-edit-box">
+        <view class="av large" style="background: {{avatarUser.bg}};" bindtap="onChooseAvatarPhoto">
+          <image wx:if="{{avatarUser.avatar}}" class="av-img" src="{{avatarUser.avatar}}" mode="aspectFill" />
+          <text wx:else>{{avatarUser.short}}</text>
+        </view>
+        <input class="pub-input avatar-name-in" value="{{avatarNameDraft}}" bindinput="onAvatarNameInput" confirm-type="done" bindconfirm="onSaveAvatarName" placeholder="昵称" />
+        <view class="avatar-btn-row">
+          <view class="primary-btn dark small flex-1" bindtap="onChooseAvatarPhoto">更换照片</view>
+          <view class="primary-btn small flex-1" bindtap="onSaveAvatarName">保存昵称</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- ==================== 弹窗 5：自定义分类管理（支持新增/修改/删除） ==================== -->
+  <view wx:if="{{showCatMgr}}" class="sheet-mask high-z" bindtap="onCloseCatMgr">
+    <view class="sheet" catchtap="noop">
+      <view class="sheet-handle"></view>
+      <view class="sheet-head">
+        <text class="sheet-title">分类管理</text>
+        <view class="close-x" bindtap="onCloseCatMgr">×</view>
+      </view>
+      <view class="cat-mgr-list">
+        <view wx:for="{{catManageList}}" wx:key="id" class="cat-mgr-row {{editingCatId === item.id ? 'editing' : ''}}">
+          <text>{{item.icon}} {{item.name}}</text>
+          <view class="cat-mgr-actions">
+            <text class="edit-link" bindtap="onStartEditCategory" data-id="{{item.id}}">编辑</text>
+            <text class="del-link" bindtap="onDeleteCategory" data-id="{{item.id}}">删除</text>
+          </view>
+        </view>
+      </view>
+      <view class="cat-add-grid">
+        <input class="pub-input icon-in" value="{{newCatIcon}}" bindinput="onNewCatIconInput" />
+        <input class="pub-input" value="{{newCatName}}" bindinput="onNewCatNameInput" placeholder="{{editingCatId ? '修改分类名称…' : '新分类名（如：旅行、猫猫）'}}" />
+      </view>
+      <view class="dm-btn-row">
+        <view wx:if="{{editingCatId}}" class="primary-btn danger-soft" bindtap="onCancelEditCategory">取消</view>
+        <view class="primary-btn flex-1" bindtap="onAddCategory">{{editingCatId ? '保存修改' : '＋ 添加分类'}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- ==================== 弹窗 6：Days Matter 新增/编辑 ==================== -->
+  <view wx:if="{{showDmEditor}}" class="sheet-mask high-z" bindtap="onCloseDmEditor">
+    <view class="sheet" catchtap="noop">
+      <view class="sheet-handle"></view>
+      <view class="sheet-head">
+        <text class="sheet-title">{{dmForm.id ? '编辑计时牌' : '新增计时牌'}}</text>
+        <view class="close-x" bindtap="onCloseDmEditor">×</view>
+      </view>
+
+      <input class="pub-input" value="{{dmForm.title}}" bindinput="onDmTitleInput" placeholder="事件名称（如：我们在一起 / TA的生日）" />
+
+      <picker mode="date" value="{{dmForm.date}}" bindchange="onDmDateChange" class="picker-box full-w">
+        <view class="picker-lbl">目标日期（过去正数 · 未来倒数）</view>
+        <view class="picker-val">{{dmForm.date}}</view>
+      </picker>
+
+      <view class="setting-sub-lbl">氛围主题色</view>
+      <view class="dm-theme-row">
+        <view
+          wx:for="{{dmThemes}}"
+          wx:key="id"
+          class="dm-theme-dot {{dmForm.theme === item.id ? 'active' : ''}}"
+          style="background: {{item.bg}};"
+          bindtap="onDmThemePick"
+          data-id="{{item.id}}"
+        ></view>
+      </view>
+
+      <view class="setting-inline-row" style="margin-bottom: 24rpx;">
+        <text class="setting-inline-lbl">每年循环</text>
+        <switch checked="{{dmForm.repeatYearly}}" color="#D46B58" bindchange="onDmRepeatToggle" />
+      </view>
+
+      <view class="dm-btn-row">
+        <view wx:if="{{dmForm.id}}" class="primary-btn danger-soft" bindtap="onDeleteDm">删除</view>
+        <view class="primary-btn flex-1" bindtap="onSaveDm">保存</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- ==================== 弹窗 7：编辑照片记录 ==================== -->
+  <view wx:if="{{showEditRecord}}" class="sheet-mask high-z" bindtap="onCloseEditRecord">
+    <view class="sheet" catchtap="noop">
+      <view class="sheet-handle"></view>
+      <view class="sheet-head">
+        <text class="sheet-title">编辑记录</text>
+        <view class="close-x" bindtap="onCloseEditRecord">×</view>
+      </view>
+      <view class="edit-photo" bindtap="onChooseEditPhoto">
+        <image class="edit-photo-thumb" mode="aspectFill" src="{{editForm.newPhoto || detailItem.photo}}" />
+        <text>{{detailItem.isLive ? '更换实况封面（保留视频）' : '更换照片'}}</text>
+      </view>
+
+      <view class="chip-select" style="margin-bottom: 18rpx;">
+        <view
+          wx:for="{{editCatOptions}}"
+          wx:key="id"
+          class="c-opt {{item.active ? 'active' : ''}}"
+          bindtap="onEditRecCat"
+          data-id="{{item.id}}"
+        >{{item.icon}} {{item.name}}</view>
+      </view>
+
+      <view class="picker-grid">
+        <picker mode="date" value="{{editForm.date}}" bindchange="onEditRecDate" class="picker-box">
+          <view class="picker-val">{{editForm.date}}</view>
+        </picker>
+        <picker mode="time" value="{{editForm.time}}" bindchange="onEditRecTime" class="picker-box">
+          <view class="picker-val">{{editForm.time}}</view>
+        </picker>
+      </view>
+
+      <input class="pub-input" value="{{editForm.title}}" bindinput="onEditRecTitle" placeholder="标题" />
+      <input class="pub-input" value="{{editForm.note}}" bindinput="onEditRecNote" placeholder="描述或感受…" />
+      <input class="pub-input" value="{{editForm.tagsText}}" bindinput="onEditRecTags" placeholder="标签（空格分隔，如 #小猫 #可爱）" />
+
+      <view class="primary-btn" bindtap="onSaveEditRecord">{{editSubmitting ? '正在保存…' : '保存修改'}}</view>
+    </view>
+  </view>
+
+</view>

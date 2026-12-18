@@ -1,0 +1,9 @@
+{
+  "name": "xiaowerAi",
+  "version": "1.0.0",
+  "description": "小wer图文识别与回忆检索，按模型额度自动切换",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

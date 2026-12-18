@@ -1,0 +1,2695 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>「食光与你」V3 — 极简美学重制版交互原型</title>
+  <style>
+    /* ========= THEME TOKENS (Light / Dark + 5 Mood Palettes) ========= */
+    :root {
+      --bg: #FAF7F3;
+      --surface: #FFFFFF;
+      --surface-2: #F4EFE8;
+      --surface-glass: rgba(255, 255, 255, 0.88);
+      --ink: #241F1D;
+      --ink-2: #6B625C;
+      --ink-3: #A29891;
+      --accent: #D46B58;
+      --accent-soft: #FCEEEB;
+      --accent-deep: #B5503E;
+      --accent-grad: linear-gradient(135deg, #E27A66, #C95B48);
+      --border: #ECE4DA;
+      --scrim-end: #FAF7F3;
+      --shadow-xs: 0 2px 10px rgba(36, 31, 29, 0.045);
+      --shadow-sm: 0 8px 26px rgba(36, 31, 29, 0.085);
+      --shadow-lg: 0 22px 54px rgba(36, 31, 29, 0.2);
+      --radius-card: 20px;
+    }
+
+    /* Palette Overrides */
+    .phone-viewport[data-palette="blush"] {
+      --bg: #FDF7F8; --surface-2: #F8ECEE; --accent: #D46C84; --accent-soft: #FCEEF2; --accent-deep: #B34D66;
+      --accent-grad: linear-gradient(135deg, #E4859B, #C85B75); --border: #F2E2E6; --scrim-end: #FDF7F8;
+    }
+    .phone-viewport[data-palette="sage"] {
+      --bg: #F5F8F6; --surface-2: #EBF1ED; --accent: #5C856C; --accent-soft: #E9F3ED; --accent-deep: #436851;
+      --accent-grad: linear-gradient(135deg, #749E84, #4F775E); --border: #E0EAE4; --scrim-end: #F5F8F6;
+    }
+    .phone-viewport[data-palette="sky"] {
+      --bg: #F5F8FC; --surface-2: #EAEFF6; --accent: #537FA8; --accent-soft: #EBF3FA; --accent-deep: #3C648A;
+      --accent-grad: linear-gradient(135deg, #6E9BC4, #46729B); --border: #E0E8F1; --scrim-end: #F5F8FC;
+    }
+    .phone-viewport[data-palette="caramel"] {
+      --bg: #F9F5EE; --surface-2: #EFE8DC; --accent: #B88041; --accent-soft: #F9F0E3; --accent-deep: #96632B;
+      --accent-grad: linear-gradient(135deg, #CFA062, #A87032); --border: #E8DEC9; --scrim-end: #F9F5EE;
+    }
+
+    /* Night / Dark Mode */
+    .phone-viewport[data-mode="dark"] {
+      --bg: #151413;
+      --surface: #1F1D1C;
+      --surface-2: #2A2725;
+      --surface-glass: rgba(31, 29, 28, 0.88);
+      --ink: #F5F0EA;
+      --ink-2: #B1A8A0;
+      --ink-3: #78706A;
+      --accent-soft: rgba(212, 107, 88, 0.18);
+      --border: #2F2B28;
+      --scrim-end: #151413;
+      --shadow-xs: 0 2px 12px rgba(0, 0, 0, 0.25);
+      --shadow-sm: 0 8px 26px rgba(0, 0, 0, 0.36);
+      --shadow-lg: 0 22px 54px rgba(0, 0, 0, 0.55);
+    }
+
+    .phone-viewport[data-radius="sharp"] { --radius-card: 12px; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: radial-gradient(circle at 18% 15%, #F4EFE8 0%, #E2DCD2 100%);
+      color: #241F1D;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      gap: 40px;
+    }
+    @media (max-width: 980px) {
+      body { flex-direction: column; padding: 12px; gap: 18px; }
+      .side-panel { max-width: 400px !important; width: 100%; }
+    }
+
+    /* Desktop Guide */
+    .side-panel { max-width: 365px; display: flex; flex-direction: column; gap: 14px; }
+    .sp-badge {
+      display: inline-flex; align-items: center; gap: 6px; width: fit-content;
+      font-size: 12px; font-weight: 600; color: #C95B48;
+      background: rgba(255,255,255,0.88); border: 1px solid rgba(201,91,72,0.2);
+      padding: 5px 12px; border-radius: 999px;
+    }
+    .side-panel h1 { font-size: 25px; line-height: 1.3; letter-spacing: -0.4px; }
+    .side-panel > p { font-size: 13.5px; color: #6B625C; line-height: 1.65; }
+    .sp-card {
+      background: rgba(255,255,255,0.82); backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.92); border-radius: 18px;
+      padding: 15px 17px; box-shadow: 0 4px 16px rgba(36,31,29,0.05);
+    }
+    .sp-card h3 { font-size: 13px; margin-bottom: 9px; display: flex; justify-content: space-between; }
+    .sp-list { list-style: none; display: grid; gap: 7px; font-size: 12.5px; color: #6B625C; }
+    .sp-list li { display: flex; gap: 8px; }
+    .sp-list strong { color: #241F1D; }
+    .role-switcher { display: flex; gap: 8px; }
+    .role-btn {
+      flex: 1; border: 1.5px solid #E8DFD5; background: #fff; border-radius: 11px;
+      padding: 7px 10px; font-size: 12.5px; font-weight: 600; cursor: pointer; color: #6B625C;
+    }
+    .role-btn.active { border-color: #D46B58; background: #FCEEEB; color: #B5503E; }
+
+    /* Phone Shell */
+    .phone-frame {
+      width: 398px;
+      height: 834px;
+      max-height: 94vh;
+      background: #1B1918;
+      border-radius: 48px;
+      padding: 11px;
+      box-shadow: 0 32px 76px rgba(36, 31, 29, 0.3), inset 0 0 0 1.5px rgba(255,255,255,0.12);
+      position: relative;
+      flex-shrink: 0;
+    }
+    .phone-viewport {
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      border-radius: 38px;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+
+    /* Native WeChat Right Capsule Only (Clean Top!) */
+    .wx-capsule {
+      position: absolute;
+      top: 12px;
+      right: 14px;
+      z-index: 30;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      font-size: 11px;
+      font-weight: 700;
+      color: #222;
+      letter-spacing: 1px;
+    }
+    .phone-viewport[data-mode="dark"] .wx-capsule {
+      background: rgba(28, 26, 25, 0.72);
+      border-color: rgba(255, 255, 255, 0.14);
+      color: #eee;
+    }
+
+    .scroll-body {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding-bottom: 96px;
+      scrollbar-width: none;
+    }
+    .scroll-body::-webkit-scrollbar { display: none; }
+
+    /* Hero Couple Cover (Tap Background Directly to Edit Cover) */
+    .couple-hero {
+      position: relative;
+      height: 214px;
+      overflow: hidden;
+      background: #2C2522;
+    }
+    .hero-slides {
+      position: absolute;
+      inset: 0;
+      cursor: pointer;
+    }
+    .hero-slide-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 42%;
+      opacity: 0;
+      transition: opacity 0.9s ease;
+      filter: brightness(0.86) saturate(1.04);
+    }
+    .hero-slide-img.active { opacity: 1; }
+    .hero-scrim {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(
+        180deg,
+        rgba(20, 16, 14, 0.22) 0%,
+        rgba(20, 16, 14, 0.02) 48%,
+        var(--scrim-end) 98%
+      );
+    }
+    .hero-content {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 8px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+      pointer-events: none;
+    }
+    .hero-content > * { pointer-events: auto; }
+    .couple-meta { display: flex; align-items: center; gap: 10px; }
+    .avatar-pair { display: flex; align-items: center; }
+    .av {
+      width: 40px; height: 40px; border-radius: 50%;
+      border: 2.5px solid var(--surface);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+      display: grid; place-items: center;
+      font-size: 13.5px; font-weight: 700; color: #fff;
+      overflow: hidden; cursor: pointer;
+      transition: transform 0.16s;
+    }
+    .av:active { transform: scale(0.92); }
+    .av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .av.partner { margin-left: -10px; }
+    .couple-title { font-size: 17px; font-weight: 700; color: var(--ink); letter-spacing: -0.3px; }
+
+    /* Hero Mini Days Matter Card */
+    .dm-hero-pill {
+      background: var(--surface-glass);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 6px 12px;
+      text-align: right;
+      box-shadow: var(--shadow-xs);
+      cursor: pointer;
+    }
+    .dm-hero-top { font-size: 10px; color: var(--ink-2); font-weight: 600; max-width: 120px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .dm-hero-val { display: flex; align-items: baseline; justify-content: flex-end; gap: 3px; margin-top: 1px; }
+    .dm-hero-num { font-size: 18px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; color: var(--accent); }
+    .dm-hero-num.countup { color: var(--ink); }
+    .dm-hero-unit { font-size: 10px; color: var(--ink-3); font-weight: 600; }
+
+    /* Sticky 3-View Bar + Multi-Select Categories */
+    .sticky-controls {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--surface-glass);
+      backdrop-filter: blur(18px);
+      padding: 8px 14px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .seg-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--surface-2);
+      padding: 3px;
+      border-radius: 13px;
+      gap: 2px;
+    }
+    .seg-btn {
+      border: none; background: transparent; color: var(--ink-2);
+      font-size: 12.5px; font-weight: 600; padding: 7px 4px;
+      border-radius: 10px; cursor: pointer; transition: all 0.2s;
+    }
+    .seg-btn.active { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-xs); }
+
+    .cat-bar-wrap { display: flex; align-items: center; justify-content: space-between; margin-top: 9px; gap: 8px; }
+    .cat-scroll { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; flex: 1; }
+    .cat-scroll::-webkit-scrollbar { display: none; }
+    .cat-pill {
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--ink-2); font-size: 11.5px; font-weight: 500;
+      padding: 4px 10px; border-radius: 999px; cursor: pointer;
+      white-space: nowrap; display: inline-flex; align-items: center; gap: 4px;
+    }
+    .cat-pill.active { background: var(--ink); color: var(--bg); border-color: var(--ink); font-weight: 600; }
+    .cat-pill.add-cat { border-style: dashed; color: var(--ink-3); background: transparent; }
+
+    .carousel-toggle { display: none; align-items: center; gap: 5px; font-size: 11px; color: var(--ink-2); cursor: pointer; flex-shrink: 0; }
+    .carousel-toggle.show { display: inline-flex; }
+    .mini-switch { width: 29px; height: 16px; border-radius: 999px; background: var(--border); position: relative; transition: background 0.2s; }
+    .mini-switch.on { background: var(--accent); }
+    .mini-switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: #fff; transition: transform 0.2s; }
+    .mini-switch.on::after { transform: translateX(13px); }
+
+    .view-stage { padding: 12px 14px 20px; }
+
+    /* VIEW 1: 照片墙 */
+    .wall-day { margin-bottom: 16px; }
+    .wall-day-head { display: flex; align-items: baseline; margin-bottom: 7px; padding: 0 2px; }
+    .wall-date { font-size: 13px; font-weight: 700; color: var(--ink); }
+    .wall-date span { font-size: 11px; font-weight: 500; color: var(--ink-3); margin-left: 6px; }
+    .wall-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .wall-tile {
+      aspect-ratio: 1 / 1.12; border-radius: calc(var(--radius-card) - 7px);
+      overflow: hidden; position: relative; background: var(--surface-2); cursor: pointer;
+    }
+    .wall-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .tile-time {
+      position: absolute; right: 5px; bottom: 5px;
+      background: rgba(20, 17, 15, 0.56); backdrop-filter: blur(6px);
+      color: #fff; font-size: 10px; font-weight: 600; padding: 2px 6px; border-radius: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+    .tile-cat-dot {
+      position: absolute; top: 6px; left: 6px; font-size: 10.5px;
+      width: 20px; height: 20px; border-radius: 50%;
+      background: rgba(255, 255, 255, 0.85); display: grid; place-items: center;
+    }
+
+    /* VIEW 2: 照片日历 */
+    .cal-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-card); padding: 14px 12px 16px; box-shadow: var(--shadow-xs);
+    }
+    .cal-nav { display: flex; align-items: center; justify-content: space-between; padding: 0 4px 12px; }
+    .cal-month { font-size: 15px; font-weight: 700; }
+    .cal-arrows { display: flex; gap: 6px; }
+    .cal-arr { width: 28px; height: 28px; border-radius: 9px; border: 1px solid var(--border); background: var(--bg); color: var(--ink-2); cursor: pointer; display: grid; place-items: center; }
+    .cal-weekdays { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-size: 10.5px; font-weight: 600; color: var(--ink-3); margin-bottom: 6px; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+    .cal-cell {
+      aspect-ratio: 1 / 1.24; border-radius: 10px; position: relative; overflow: hidden;
+      background: var(--surface-2); display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 600; color: var(--ink-3);
+    }
+    .cal-cell.empty { background: transparent; }
+    .cal-cell.has-photo { cursor: pointer; background: #222; color: #fff; }
+    .cal-cell.selected { box-shadow: 0 0 0 2.5px var(--accent); transform: scale(1.03); z-index: 2; }
+    .cal-slide { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.65s ease; }
+    .cal-slide.active { opacity: 1; }
+    .cal-cell.has-photo::after {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(0,0,0,0.28) 0%, rgba(0,0,0,0.02) 50%, rgba(0,0,0,0.34) 100%);
+      pointer-events: none;
+    }
+    .cal-day-num { position: relative; z-index: 2; }
+    .cal-cell.has-photo .cal-day-num { position: absolute; top: 4px; left: 5px; font-size: 10.5px; font-weight: 700; color: #fff; }
+    .cal-multi-count { position: absolute; top: 4px; right: 4px; z-index: 2; font-size: 8.5px; font-weight: 700; background: rgba(0,0,0,0.5); color: #fff; padding: 1px 4px; border-radius: 99px; }
+    .cal-dots { position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%); z-index: 2; display: flex; gap: 2.5px; }
+    .cal-dot { width: 4px; height: 4px; border-radius: 50%; background: rgba(255,255,255,0.45); transition: all 0.25s; }
+    .cal-dot.active { width: 9px; border-radius: 99px; background: #fff; }
+    .cal-day-drawer { margin-top: 14px; }
+    .cal-drawer-title { font-size: 13px; font-weight: 700; margin-bottom: 9px; display: flex; justify-content: space-between; }
+    .cal-drawer-title span { font-size: 11px; color: var(--ink-3); font-weight: 500; }
+
+    /* ========= VIEW 3: 升级版「时光枝叶」时间轴 ========= */
+    .tree-timeline {
+      position: relative;
+      padding: 10px 0 32px;
+    }
+    /* Glowing organic center vine */
+    .tree-spine {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 12px;
+      width: 2.5px;
+      transform: translateX(-50%);
+      background: linear-gradient(180deg, transparent 0%, var(--accent) 8%, var(--border) 50%, var(--accent) 92%, transparent 100%);
+      opacity: 0.65;
+      border-radius: 99px;
+    }
+    .tree-day-group { position: relative; margin-bottom: 24px; }
+    .tree-date-node {
+      position: relative; z-index: 4; width: fit-content; margin: 0 auto 14px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 999px; padding: 4px 12px;
+      font-size: 11px; font-weight: 700; color: var(--ink);
+      box-shadow: var(--shadow-xs);
+      display: flex; align-items: center; gap: 6px;
+    }
+    .tree-date-pulse {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+    .tree-leaves { display: flex; flex-direction: column; gap: 16px; }
+    .leaf-row {
+      display: grid;
+      grid-template-columns: 1fr 34px 1fr;
+      align-items: center;
+      position: relative;
+      animation: leafBloom 0.45s cubic-bezier(0.2, 0.85, 0.25, 1) both;
+    }
+    @keyframes leafBloom {
+      from { opacity: 0; transform: translateY(10px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .leaf-stem-cell {
+      position: relative;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .leaf-bud {
+      position: relative;
+      z-index: 4;
+      width: 11px; height: 11px; border-radius: 50%;
+      background: var(--surface);
+      border: 2.5px solid var(--accent);
+      box-shadow: 0 0 0 3px var(--bg);
+    }
+    .twig-svg {
+      position: absolute;
+      top: 50%;
+      width: 24px;
+      height: 22px;
+      transform: translateY(-50%);
+      pointer-events: none;
+      z-index: 2;
+    }
+    .twig-svg.to-left { right: 50%; }
+    .twig-svg.to-right { left: 50%; }
+
+    .leaf-card {
+      background: var(--surface);
+      padding: 5px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: transform 0.26s cubic-bezier(0.2, 0.85, 0.25, 1), box-shadow 0.26s;
+      overflow: hidden;
+    }
+    .leaf-card.left-shape {
+      border-radius: 22px 6px 22px 22px;
+      transform: rotate(-1.3deg);
+    }
+    .leaf-card.right-shape {
+      border-radius: 6px 22px 22px 22px;
+      transform: rotate(1.3deg);
+    }
+    .leaf-card:hover {
+      transform: rotate(0deg) translateY(-3px) scale(1.02);
+      box-shadow: 0 14px 32px rgba(212, 107, 88, 0.16);
+    }
+    .leaf-img-wrap {
+      position: relative;
+      aspect-ratio: 1 / 1.06;
+      overflow: hidden;
+      background: var(--surface-2);
+    }
+    .leaf-card.left-shape .leaf-img-wrap { border-radius: 17px 3px 17px 17px; }
+    .leaf-card.right-shape .leaf-img-wrap { border-radius: 3px 17px 17px 17px; }
+    .leaf-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.35s ease; }
+    .leaf-card:hover .leaf-img-wrap img { transform: scale(1.04); }
+    .leaf-grad {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      padding: 22px 8px 7px;
+      background: linear-gradient(180deg, transparent 0%, rgba(18, 15, 13, 0.72) 100%);
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 4px;
+    }
+    .leaf-title { font-size: 11px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .leaf-time { font-size: 9.5px; opacity: 0.88; font-variant-numeric: tabular-nums; flex-shrink: 0; }
+    .leaf-side-whisper {
+      padding: 0 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .leaf-side-whisper.right-align { align-items: flex-end; text-align: right; }
+    .leaf-cat-chip {
+      display: inline-flex; align-items: center; gap: 3px;
+      font-size: 10.5px; font-weight: 600; color: var(--ink-2);
+      background: var(--surface); border: 1px solid var(--border);
+      padding: 2px 8px; border-radius: 999px; width: fit-content;
+    }
+    .leaf-time-echo { font-size: 10px; color: var(--ink-3); font-variant-numeric: tabular-nums; padding: 0 3px; }
+
+    /* ========= DAYS MATTER FULL-SCREEN FOCUS VIEW + LIST ========= */
+    .subpage-wrap { padding: 54px 16px 24px; }
+    .subpage-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .subpage-head h2 { font-size: 20px; font-weight: 800; letter-spacing: -0.3px; }
+    .subpage-action {
+      border: none; background: var(--ink); color: var(--bg);
+      font-size: 12px; font-weight: 600; padding: 7px 14px; border-radius: 999px; cursor: pointer;
+    }
+
+    .dm-list { display: grid; gap: 11px; }
+    .dm-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-card); overflow: hidden;
+      display: flex; align-items: stretch; box-shadow: var(--shadow-xs); cursor: pointer;
+      transition: transform 0.16s;
+    }
+    .dm-card:active { transform: scale(0.985); }
+    .dm-left { flex: 1; padding: 14px 15px; display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+    .dm-title-row { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+    .dm-title { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .dm-pin-tag { font-size: 10px; background: var(--accent-soft); color: var(--accent); padding: 1px 6px; border-radius: 99px; font-weight: 700; flex-shrink: 0; }
+    .dm-sub { font-size: 11.5px; color: var(--ink-3); }
+    .dm-right {
+      width: 98px; padding: 12px 8px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      color: #fff; flex-shrink: 0;
+    }
+    .dm-mode-lbl { font-size: 10px; opacity: 0.88; font-weight: 600; }
+    .dm-big-num { font-size: 26px; font-weight: 800; line-height: 1.08; font-variant-numeric: tabular-nums; margin: 2px 0; }
+    .dm-unit { font-size: 9.5px; opacity: 0.82; letter-spacing: 0.8px; }
+
+    /* Fullscreen Days Matter Focus Stage */
+    .dm-focus-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 45;
+      display: none;
+      flex-direction: column;
+      padding: 50px 22px 30px;
+      color: #fff;
+      animation: fadeScale 0.26s cubic-bezier(0.2, 0.85, 0.25, 1);
+    }
+    .dm-focus-overlay.open { display: flex; }
+    @keyframes fadeScale { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: scale(1); } }
+    .dm-focus-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+    .dm-glass-btn {
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(12px);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .dm-focus-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    /* Classic Days Matter Flip-Calendar Card */
+    .dm-plaque {
+      width: 100%;
+      max-width: 318px;
+      background: rgba(255, 255, 255, 0.96);
+      color: #241F1D;
+      border-radius: 26px;
+      overflow: hidden;
+      box-shadow: 0 26px 60px rgba(0, 0, 0, 0.28);
+      text-align: center;
+    }
+    .dm-plaque-head {
+      padding: 16px 18px;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+    .dm-plaque-num-wrap {
+      padding: 34px 16px 26px;
+      position: relative;
+      background: linear-gradient(180deg, #FFFFFF 0%, #FAF7F3 100%);
+    }
+    .dm-plaque-num-wrap::after {
+      content: "";
+      position: absolute;
+      left: 16px; right: 16px; top: 52%;
+      height: 1px;
+      background: rgba(36, 31, 29, 0.07);
+    }
+    .dm-plaque-num {
+      font-size: 76px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -2px;
+      font-variant-numeric: tabular-nums;
+      position: relative;
+      z-index: 2;
+    }
+    .dm-plaque-sub-unit {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: #9A9089;
+      margin-top: 8px;
+    }
+    .dm-plaque-foot {
+      padding: 14px 18px 18px;
+      border-top: 1px dashed #E8DFD4;
+      background: #FBF9F6;
+      font-size: 12px;
+      color: #6B625C;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .dm-focus-dots {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 22px;
+    }
+    .dm-focus-dot {
+      width: 7px; height: 7px; border-radius: 99px;
+      background: rgba(255,255,255,0.35); cursor: pointer; transition: all 0.2s;
+    }
+    .dm-focus-dot.active { width: 22px; background: #fff; }
+
+    /* ========= PURE SETTING PAGE (Theme + Clean Slot-Based Dock Customizer) ========= */
+    .space-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-card); padding: 16px; margin-bottom: 14px; box-shadow: var(--shadow-xs);
+    }
+    .space-card h3 { font-size: 14px; font-weight: 700; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .space-card h3 span { font-size: 11px; font-weight: 500; color: var(--ink-3); }
+
+    .mode-switch-row {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px;
+    }
+    .mode-card {
+      border: 1.5px solid var(--border); background: var(--bg); border-radius: 14px;
+      padding: 11px; text-align: center; cursor: pointer; font-size: 12.5px; font-weight: 600; color: var(--ink-2);
+    }
+    .mode-card.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+
+    .palette-row { display: flex; gap: 10px; justify-content: space-between; }
+    .swatch-btn {
+      flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px;
+      border: none; background: transparent; cursor: pointer; font-size: 10.5px; color: var(--ink-2);
+    }
+    .swatch-dot {
+      width: 34px; height: 34px; border-radius: 50%;
+      border: 2.5px solid transparent; box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+      transition: transform 0.16s;
+    }
+    .swatch-btn.active .swatch-dot { border-color: var(--ink); transform: scale(1.1); }
+
+    /* Visual 4-Slot Dock Editor (Zero Lock-out Bug!) */
+    .dock-preview-slots {
+      display: grid;
+      grid-template-columns: 1fr 1fr 34px 1fr 1fr;
+      gap: 6px;
+      align-items: center;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 10px 8px;
+      margin-bottom: 12px;
+    }
+    .slot-box {
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 8px 4px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.16s;
+    }
+    .slot-box.editing {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+    .slot-box .s-ico { font-size: 17px; display: block; }
+    .slot-box .s-name { font-size: 10.5px; font-weight: 700; color: var(--ink); margin-top: 2px; display: block; }
+    .slot-plus {
+      width: 30px; height: 30px; border-radius: 50%; margin: 0 auto;
+      background: var(--accent-grad); color: #fff; font-size: 17px; display: grid; place-items: center;
+    }
+    .slot-reorder {
+      display: flex; justify-content: center; gap: 8px; margin-bottom: 12px;
+    }
+    .slot-move-btn {
+      border: 1px solid var(--border); background: var(--bg); color: var(--ink-2);
+      font-size: 11.5px; font-weight: 600; padding: 5px 12px; border-radius: 999px; cursor: pointer;
+    }
+    .dock-pool-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px;
+    }
+    .pool-chip {
+      border: 1px solid var(--border); background: var(--bg); color: var(--ink-2);
+      border-radius: 12px; padding: 8px 6px; text-align: center; font-size: 11.5px; font-weight: 600; cursor: pointer;
+    }
+    .pool-chip.in-use { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+
+    /* ========= CUTE DOGGY ORB 「小wer」 + BEAUTIFIED CHAT PANEL ========= */
+    .wer-dog-fab {
+      position: absolute;
+      right: 14px;
+      bottom: 92px;
+      z-index: 36;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      box-shadow: 0 10px 26px rgba(36, 31, 29, 0.18);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: transform 0.22s cubic-bezier(0.2, 0.85, 0.25, 1), right 0.24s, opacity 0.24s;
+    }
+    .wer-dog-fab:hover { transform: scale(1.06) translateY(-2px); }
+    .wer-dog-fab:active { transform: scale(0.94); }
+    .wer-dog-fab.tucked {
+      right: -24px;
+      opacity: 0.78;
+    }
+    .wer-dog-fab.tucked:hover { right: -10px; opacity: 1; }
+    .wer-dog-svg { width: 38px; height: 38px; display: block; }
+    .wer-tuck-dot {
+      position: absolute;
+      top: -3px;
+      right: -3px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: none;
+      background: var(--ink);
+      color: var(--bg);
+      font-size: 10px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      opacity: 0.72;
+    }
+
+    /* Beautified Floating 小wer Panel */
+    .wer-float-panel {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 86px;
+      z-index: 42;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      box-shadow: var(--shadow-lg);
+      display: none;
+      flex-direction: column;
+      max-height: 72%;
+      overflow: hidden;
+      animation: popUp 0.24s cubic-bezier(0.2, 0.85, 0.25, 1);
+    }
+    .wer-float-panel.open { display: flex; }
+    @keyframes popUp { from { opacity: 0; transform: translateY(16px) scale(0.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    .wer-head {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .wer-chat {
+      padding: 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      min-height: 230px;
+      max-height: 350px;
+      scrollbar-width: none;
+      background: var(--bg);
+    }
+    .wer-chat::-webkit-scrollbar { display: none; }
+
+    /* Dynamic Welcome Suggestions inside Empty Chat */
+    .wer-welcome-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 10px 6px 4px;
+    }
+    .wer-welcome-dog {
+      width: 58px; height: 58px; border-radius: 50%;
+      background: var(--surface); border: 1px solid var(--border);
+      display: grid; place-items: center;
+      box-shadow: var(--shadow-xs); margin-bottom: 10px;
+    }
+    .wer-welcome-title { font-size: 14.5px; font-weight: 700; color: var(--ink); }
+    .wer-welcome-sub { font-size: 11.5px; color: var(--ink-3); margin-top: 3px; margin-bottom: 14px; }
+    .wer-dyn-suggs {
+      width: 100%;
+      display: grid;
+      gap: 8px;
+    }
+    .wer-sugg-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      text-align: left;
+      font-size: 12.2px;
+      color: var(--ink);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: border-color 0.16s, transform 0.16s;
+    }
+    .wer-sugg-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .wer-sugg-card span.arr { color: var(--ink-3); font-size: 13px; }
+
+    .w-msg { padding: 10px 13px; border-radius: 16px; font-size: 12.5px; line-height: 1.55; max-width: 90%; }
+    .w-msg.bot { background: var(--surface); border: 1px solid var(--border); align-self: flex-start; border-bottom-left-radius: 5px; }
+    .w-msg.me { background: var(--ink); color: var(--bg); align-self: flex-end; border-bottom-right-radius: 5px; }
+    .w-msg img.msg-thumb { width: 118px; height: 118px; object-fit: cover; border-radius: 12px; display: block; margin-bottom: 6px; }
+
+    .wer-draft-card {
+      margin-top: 8px; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 14px; padding: 10px;
+    }
+    .wer-draft-top { display: flex; gap: 10px; align-items: center; margin-bottom: 9px; }
+    .wer-draft-photo {
+      width: 60px; height: 60px; border-radius: 12px; border: 1.5px dashed var(--border);
+      background: var(--surface); display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-size: 10px; color: var(--ink-3); overflow: hidden; cursor: pointer; flex-shrink: 0;
+    }
+    .wer-draft-photo img { width: 100%; height: 100%; object-fit: cover; }
+
+    /* Clean Single-Row Floating Input Bar (No cluttered chip row!) */
+    .wer-input-area {
+      border-top: 1px solid var(--border);
+      padding: 10px 12px 12px;
+      background: var(--surface);
+    }
+    .wer-attach-preview {
+      display: none; align-items: center; gap: 8px; margin-bottom: 8px;
+      background: var(--surface-2); padding: 5px 8px; border-radius: 11px; font-size: 11px; color: var(--ink-2);
+    }
+    .wer-attach-preview.show { display: flex; }
+    .wer-attach-preview img { width: 32px; height: 32px; border-radius: 7px; object-fit: cover; }
+    .wer-capsule-bar {
+      display: flex; align-items: center; gap: 6px;
+      background: var(--surface-2); border-radius: 999px; padding: 4px 5px 4px 6px;
+    }
+    .wer-pic-btn {
+      width: 32px; height: 32px; border-radius: 50%; border: none;
+      background: var(--surface); font-size: 15px; cursor: pointer; display: grid; place-items: center; flex-shrink: 0;
+      box-shadow: var(--shadow-xs);
+    }
+    .wer-input {
+      flex: 1; border: none; background: transparent; color: var(--ink);
+      height: 32px; padding: 0 6px; font-size: 12.5px; outline: none;
+    }
+    .wer-send {
+      width: 32px; height: 32px; border-radius: 50%; border: none;
+      background: var(--accent-grad); color: #fff; font-size: 15px; font-weight: 800;
+      cursor: pointer; display: grid; place-items: center; flex-shrink: 0;
+    }
+
+    /* ========= IMMERSIVE GALLERY DETAIL SHEET (POINT 7 REDESIGN!) ========= */
+    .sheet-mask {
+      position: absolute; inset: 0;
+      background: rgba(16, 13, 12, 0.52); backdrop-filter: blur(6px);
+      z-index: 50; display: none; align-items: flex-end;
+    }
+    .sheet-mask.open { display: flex; }
+    .sheet {
+      width: 100%; max-height: 88%; background: var(--bg);
+      border-radius: 28px 28px 0 0; padding: 12px 16px 24px;
+      overflow-y: auto; scrollbar-width: none;
+    }
+    .sheet::-webkit-scrollbar { display: none; }
+    .sheet.detail-sheet-full {
+      padding: 0 0 20px;
+      background: var(--surface);
+      max-height: 91%;
+    }
+    .detail-hero-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 4.3;
+      max-height: 410px;
+      overflow: hidden;
+      background: #141211;
+    }
+    .detail-hero-box img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+    }
+    .detail-hero-top {
+      position: absolute; top: 14px; left: 14px; right: 14px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .detail-glass-chip {
+      background: rgba(20, 17, 15, 0.44); backdrop-filter: blur(12px);
+      color: #fff; border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 999px; padding: 5px 11px; font-size: 11px; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .detail-close-btn {
+      width: 32px; height: 32px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(20, 17, 15, 0.44); backdrop-filter: blur(12px);
+      color: #fff; font-size: 18px; cursor: pointer; display: grid; place-items: center;
+    }
+    .detail-hero-bottom {
+      position: absolute; left: 0; right: 0; bottom: 0;
+      padding: 28px 18px 14px;
+      background: linear-gradient(180deg, transparent 0%, rgba(16, 13, 12, 0.65) 100%);
+      color: rgba(255,255,255,0.92);
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 11.5px; font-variant-numeric: tabular-nums;
+    }
+    .detail-content {
+      padding: 18px 20px 6px;
+    }
+    .detail-title-row {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 8px;
+    }
+    .detail-title { font-size: 19px; font-weight: 800; letter-spacing: -0.3px; line-height: 1.3; }
+    .detail-heart-btn {
+      border: none; background: var(--surface-2); color: var(--ink-2);
+      border-radius: 999px; padding: 6px 12px; font-size: 12.5px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0;
+      transition: all 0.16s;
+    }
+    .detail-heart-btn.liked { background: var(--accent-soft); color: var(--accent); }
+    .detail-note { font-size: 13.5px; color: var(--ink-2); line-height: 1.68; margin-bottom: 10px; }
+    .detail-tags-plain {
+      display: flex; flex-wrap: wrap; gap: 10px;
+      font-size: 11.5px; color: var(--accent); font-weight: 600; opacity: 0.85;
+      margin-bottom: 16px;
+    }
+    .detail-divider { height: 1px; background: var(--border); margin: 0 0 14px; }
+    .detail-comments-list { display: grid; gap: 10px; margin-bottom: 14px; }
+    .dc-item { display: flex; gap: 9px; align-items: flex-start; font-size: 12.5px; }
+    .dc-av {
+      width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0;
+      display: grid; place-items: center; font-size: 10px; font-weight: 700; color: #fff; overflow: hidden;
+    }
+    .dc-av img { width: 100%; height: 100%; object-fit: cover; }
+    .dc-bubble { flex: 1; line-height: 1.5; color: var(--ink-2); }
+    .dc-bubble strong { color: var(--ink); margin-right: 5px; }
+    .detail-input-pill {
+      display: flex; align-items: center; gap: 6px;
+      background: var(--surface-2); border-radius: 999px; padding: 4px 5px 4px 14px;
+    }
+    .detail-input-pill input {
+      flex: 1; border: none; background: transparent; color: var(--ink);
+      font-size: 12.5px; height: 32px; outline: none;
+    }
+    .detail-quick-emoji {
+      border: none; background: transparent; font-size: 15px; cursor: pointer; padding: 0 3px; opacity: 0.78;
+    }
+    .detail-quick-emoji:hover { opacity: 1; transform: scale(1.15); }
+
+    /* Clean Cover / Avatar Sheet */
+    .sheet-handle { width: 38px; height: 4px; border-radius: 99px; background: var(--border); margin: 0 auto 12px; }
+    .sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .sheet-head h3 { font-size: 15.5px; font-weight: 700; }
+    .close-x { width: 28px; height: 28px; border-radius: 50%; border: none; background: var(--surface-2); color: var(--ink-2); font-size: 16px; cursor: pointer; display: grid; place-items: center; }
+
+    .bg-pick-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-height: 250px; overflow-y: auto; }
+    .bg-pick-item {
+      aspect-ratio: 1 / 1; border-radius: 13px; overflow: hidden; position: relative;
+      border: 2.5px solid transparent; cursor: pointer;
+    }
+    .bg-pick-item.active { border-color: var(--accent); }
+    .bg-pick-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .bg-pick-check {
+      position: absolute; top: 5px; right: 5px; width: 18px; height: 18px; border-radius: 50%;
+      background: var(--accent); color: #fff; font-size: 10px; display: none; place-items: center;
+    }
+    .bg-pick-item.active .bg-pick-check { display: grid; }
+
+    /* Bottom Dock */
+    .bottom-dock {
+      position: absolute; left: 14px; right: 14px; bottom: 13px; z-index: 30;
+      height: 62px; background: var(--surface-glass); backdrop-filter: blur(20px);
+      border: 1px solid var(--border); border-radius: 24px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.12);
+      display: grid; grid-template-columns: 1fr 1fr auto 1fr 1fr; align-items: center; padding: 0 6px;
+    }
+    .dock-btn {
+      border: none; background: transparent;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 2px; font-size: 10px; font-weight: 600; color: var(--ink-3); cursor: pointer;
+    }
+    .dock-btn .ico { font-size: 18px; line-height: 1.1; }
+    .dock-btn.active { color: var(--accent); }
+    .dock-add {
+      width: 48px; height: 48px; border-radius: 50%; border: none;
+      background: var(--accent-grad); color: #fff; font-size: 26px;
+      display: grid; place-items: center; box-shadow: 0 8px 20px rgba(212, 107, 88, 0.38);
+      cursor: pointer; margin: 0 5px;
+    }
+
+    /* Common Form & Cards */
+    .primary-btn { width: 100%; border: none; border-radius: 13px; padding: 11px; font-size: 13.5px; font-weight: 700; background: var(--accent-grad); color: #fff; cursor: pointer; }
+    .primary-btn.dark { background: var(--ink); color: var(--bg); }
+    .primary-btn.green { background: linear-gradient(135deg, #19CC6E, #07C160); }
+    .pub-field { margin-bottom: 11px; }
+    .pub-field label { display: block; font-size: 11.5px; font-weight: 600; color: var(--ink-2); margin-bottom: 5px; }
+    .pub-input { width: 100%; border: 1px solid var(--border); background: var(--surface); color: var(--ink); border-radius: 12px; padding: 9px 11px; font-size: 13px; font-family: inherit; outline: none; }
+    .chip-select { display: flex; flex-wrap: wrap; gap: 6px; }
+    .c-opt { border: 1px solid var(--border); background: var(--surface); padding: 5px 11px; border-radius: 999px; font-size: 12px; cursor: pointer; color: var(--ink-2); }
+    .c-opt.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+    .compact-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 9px; display: flex; gap: 10px; align-items: center; margin-bottom: 9px; cursor: pointer; }
+    .compact-card img { width: 66px; height: 66px; border-radius: 11px; object-fit: cover; flex-shrink: 0; }
+    .wish-item { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 11px 13px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; font-size: 13px; cursor: pointer; }
+    .wish-item.done { opacity: 0.5; text-decoration: line-through; }
+    .stat-track { height: 8px; background: var(--surface-2); border-radius: 99px; overflow: hidden; margin-top: 4px; }
+    .stat-fill { height: 100%; border-radius: 99px; }
+
+    .toast {
+      position: absolute; top: 56px; left: 50%; transform: translateX(-50%) translateY(-8px);
+      background: rgba(24, 21, 20, 0.9); color: #fff; padding: 6px 14px; border-radius: 999px;
+      font-size: 11.5px; z-index: 95; opacity: 0; pointer-events: none; transition: all 0.2s; white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+
+  <!-- Desktop Guide -->
+  <aside class="side-panel">
+    <span class="sp-badge">✦ V3 精致重制版 · 7 项视觉与体验精修</span>
+    <h1>「食光与你」V3<br />极简高级双人画册</h1>
+    <p>
+      逐条精修了你提出的全部 7 个细节：<strong>Days Matter 单卡大屏+编辑</strong>、<strong>无遮挡轻点换封面</strong>、<strong>有机弯枝时间轴</strong>、<strong>纯粹的「设置」与 4 槽位底部栏+昼夜换肤</strong>、<strong>小狗圆球「小wer」与动态开场建议</strong>，以及<strong>照片优先的画廊级详情页</strong>。
+    </p>
+
+    <div class="sp-card">
+      <h3>👥 模拟双人视角</h3>
+      <div class="role-switcher">
+        <button class="role-btn active" id="roleMe" onclick="switchRole('me')">🧑‍🍳 当前：我</button>
+        <button class="role-btn" id="roleTa" onclick="switchRole('ta')">🧸 当前：TA</button>
+      </div>
+    </div>
+
+    <div class="sp-card">
+      <h3>🎯 V3 重点验收点</h3>
+      <ul class="sp-list">
+        <li><span>1.</span><div><strong>Days Matter 大屏 &amp; 编辑</strong>：进「纪念日」点击任意卡片，进入经典大屏计时牌，点右上角可编辑名称/日期/主题渐变色。</div></li>
+        <li><span>2.</span><div><strong>无文字干扰封面</strong>：去掉左上角浮标，直接点主页顶部封面图换封面（极简少字 UI），点头像换头像。</div></li>
+        <li><span>3.</span><div><strong>柔美枝叶时间轴</strong>：切到「时间轴」，弧形小枝丫 + 微倾叶片 + 柔光渐变底。</div></li>
+        <li><span>4.</span><div><strong>纯粹「设置」+ 昼夜/换肤 + 4 槽位底部栏</strong>：进底部「设置」，切换白天/夜晚、5 套氛围色，点击任意槽位自由换模块或左右移位！</div></li>
+        <li><span>5.</span><div><strong>小狗圆球「小wer」</strong>：点右下角小狗圆球展开，首次打开为动态推荐建议（开始聊天自动消失），后台静默运行 16 模型自动切换池。</div></li>
+        <li><span>6.</span><div><strong>沉浸画廊详情页</strong>：点任意照片体验大幅照片优先、极简排版的新详情页。</div></li>
+      </ul>
+    </div>
+  </aside>
+
+  <!-- Phone Frame -->
+  <main class="phone-frame">
+    <div class="phone-viewport" id="phoneViewport" data-mode="light" data-palette="cream" data-radius="soft">
+      <div class="toast" id="toast">已保存</div>
+
+      <!-- Only Native WeChat Right Capsule -->
+      <div class="wx-capsule">••• &nbsp;|&nbsp; ◉</div>
+
+      <!-- Scrollable Viewport -->
+      <div class="scroll-body" id="scrollBody"></div>
+
+      <!-- Days Matter Full-Screen Single Countdown Overlay -->
+      <div class="dm-focus-overlay" id="dmFocusOverlay"></div>
+
+      <!-- Cute Doggy Orb Floating 小wer -->
+      <div class="wer-dog-fab" id="werFab" onclick="toggleWerPanel()" title="唤起小wer">
+        <svg class="wer-dog-svg" viewBox="0 0 64 64" fill="none">
+          <!-- Cute floppy ears -->
+          <ellipse cx="14" cy="31" rx="7" ry="13" transform="rotate(14 14 31)" fill="#C98A5B"/>
+          <ellipse cx="50" cy="31" rx="7" ry="13" transform="rotate(-14 50 31)" fill="#C98A5B"/>
+          <!-- Round puppy head -->
+          <circle cx="32" cy="33" r="19" fill="#F3D6B3"/>
+          <!-- Warm forehead patch -->
+          <path d="M18 22C22 15 30 14 34 15C28 19 25 25 22 29C19 27 17 25 18 22Z" fill="#DFAA7B"/>
+          <!-- Snout -->
+          <ellipse cx="32" cy="39" rx="9" ry="7" fill="#FFF8EF"/>
+          <!-- Eyes -->
+          <circle cx="24.5" cy="31" r="2.7" fill="#2A221E"/>
+          <circle cx="25.3" cy="30" r="0.9" fill="#FFFFFF"/>
+          <circle cx="39.5" cy="31" r="2.7" fill="#2A221E"/>
+          <circle cx="40.3" cy="30" r="0.9" fill="#FFFFFF"/>
+          <!-- Blush -->
+          <ellipse cx="20" cy="36.5" rx="3" ry="1.8" fill="#F29B8E" opacity="0.65"/>
+          <ellipse cx="44" cy="36.5" rx="3" ry="1.8" fill="#F29B8E" opacity="0.65"/>
+          <!-- Nose & happy smile -->
+          <ellipse cx="32" cy="36.2" rx="3.2" ry="2.2" fill="#3A2D28"/>
+          <path d="M29 40.5C30.2 42 31.4 41.5 32 40.2C32.6 41.5 33.8 42 35 40.5" stroke="#3A2D28" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        <button class="wer-tuck-dot" onclick="toggleWerTuck(event)" title="贴边隐藏">›</button>
+      </div>
+
+      <!-- Beautified Floating 小wer Panel -->
+      <div class="wer-float-panel" id="werPanel">
+        <div class="wer-head">
+          <div style="display:flex;align-items:center;gap:9px;">
+            <svg style="width:28px;height:28px;" viewBox="0 0 64 64" fill="none">
+              <ellipse cx="14" cy="31" rx="7" ry="13" transform="rotate(14 14 31)" fill="#C98A5B"/>
+              <ellipse cx="50" cy="31" rx="7" ry="13" transform="rotate(-14 50 31)" fill="#C98A5B"/>
+              <circle cx="32" cy="33" r="19" fill="#F3D6B3"/>
+              <ellipse cx="32" cy="39" rx="9" ry="7" fill="#FFF8EF"/>
+              <circle cx="24.5" cy="31" r="2.7" fill="#2A221E"/>
+              <circle cx="39.5" cy="31" r="2.7" fill="#2A221E"/>
+              <ellipse cx="32" cy="36.2" rx="3.2" ry="2.2" fill="#3A2D28"/>
+              <path d="M29 40.5C30.2 42 31.4 41.5 32 40.2C32.6 41.5 33.8 42 35 40.5" stroke="#3A2D28" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+            <div>
+              <div style="font-size:14px;font-weight:800;line-height:1.15;">小wer</div>
+              <div style="font-size:10.5px;color:var(--ink-3);">传图识菜 · 模糊回忆 · 一句话建档</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="close-x" style="width:26px;height:26px;font-size:12px;" onclick="clearWerChat()" title="新对话">↺</button>
+            <button class="close-x" style="width:26px;height:26px;" onclick="toggleWerPanel(false)">×</button>
+          </div>
+        </div>
+
+        <div class="wer-chat" id="werChat"></div>
+
+        <div class="wer-input-area">
+          <div class="wer-attach-preview" id="werAttachPreview">
+            <img id="werAttachImg" src="" alt="待识图" />
+            <span id="werAttachInfo" style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">已选照片</span>
+            <button class="close-x" style="width:20px;height:20px;font-size:12px;" onclick="clearWerAttach()">×</button>
+          </div>
+
+          <div class="wer-capsule-bar">
+            <input type="file" id="werFileInput" accept="image/*" style="display:none;" onchange="handleWerFilePick(this)" />
+            <button class="wer-pic-btn" onclick="document.getElementById('werFileInput').click()" title="发照片给小wer">🖼️</button>
+            <input type="text" id="werInput" class="wer-input" placeholder="发张照片，或随便问问小wer…" onkeydown="if(event.key==='Enter')sendWerMessage()" />
+            <button class="wer-send" onclick="sendWerMessage()">↑</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dynamic Customizable Bottom Dock -->
+      <nav class="bottom-dock" id="bottomDock"></nav>
+
+      <!-- Modals / Sheets -->
+      <div class="sheet-mask" id="detailMask" onclick="closeMask(event,'detailMask')">
+        <div class="sheet detail-sheet-full" id="detailSheet"></div>
+      </div>
+
+      <div class="sheet-mask" id="pubMask" onclick="closeMask(event,'pubMask')">
+        <div class="sheet" id="pubSheet"></div>
+      </div>
+
+      <div class="sheet-mask" id="coverMask" onclick="closeMask(event,'coverMask')">
+        <div class="sheet" id="coverSheet"></div>
+      </div>
+
+      <div class="sheet-mask" id="avatarMask" onclick="closeMask(event,'avatarMask')">
+        <div class="sheet" id="avatarSheet"></div>
+      </div>
+
+      <div class="sheet-mask" id="catMask" onclick="closeMask(event,'catMask')">
+        <div class="sheet" id="catSheet"></div>
+      </div>
+
+      <div class="sheet-mask" id="dmMask" onclick="closeMask(event,'dmMask')">
+        <div class="sheet" id="dmSheet"></div>
+      </div>
+
+      <!-- Hidden File Inputs -->
+      <input type="file" id="draftPhotoInput" accept="image/*" style="display:none;" onchange="handleDraftPhotoPick(this)" />
+      <input type="file" id="avatarFileInput" accept="image/*" style="display:none;" onchange="handleAvatarFilePick(this)" />
+    </div>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. SILENT BACKGROUND VISION MODEL FAILOVER POOL (Managed in Backend Code)
+    // =========================================================================
+    const API_BACKEND = {
+      baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions',
+      apiKey: '', // 静态原型占位：如需在本地浏览器调试识图，可填入 DashScope API Key
+      activeIndex: 0,
+      exhausted: new Set(),
+      models: [
+        'qwen3.8-flash',
+        'qwen3.7-flash',
+        'qwen3.6-flash',
+        'qwen3.5-flash',
+        'qwen3-vl-plus',
+        'qwen3.7-plus',
+        'qwen3.6-plus',
+        'qwen3.5-plus',
+        'qwen3.8-max',
+        'qwen4-max',
+        'deepseek-v4.1-flash',
+        'kimi-k3.1-pro',
+        'ZHIPU/GLM-5.3-Flash',
+        'MiniMax/MiniMax-M3.1-Flash',
+        'stepfun/step-3.7-flash',
+        'xiaomi/mimo-v2.6-pro-ultraspeed'
+      ]
+    };
+
+    async function callXiaowerAPI(messages) {
+      const total = API_BACKEND.models.length;
+      for (let step = 0; step < total; step++) {
+        const idx = (API_BACKEND.activeIndex + step) % total;
+        const model = API_BACKEND.models[idx];
+        if (API_BACKEND.exhausted.has(model)) continue;
+
+        try {
+          const resp = await fetch(API_BACKEND.baseUrl, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer ' + API_BACKEND.apiKey
+            },
+            body: JSON.stringify({ model, messages, temperature: 0.4 })
+          });
+          if (!resp.ok) {
+            API_BACKEND.exhausted.add(model);
+            continue;
+          }
+          const data = await resp.json();
+          const content = data?.choices?.[0]?.message?.content;
+          if (!content) {
+            API_BACKEND.exhausted.add(model);
+            continue;
+          }
+          API_BACKEND.activeIndex = idx;
+          return { ok: true, model, content };
+        } catch (err) {
+          return { ok: false, error: err.message || '网络异常' };
+        }
+      }
+      return { ok: false, error: '可用视觉模型额度已耗尽' };
+    }
+
+    function extractJson(text) {
+      const s = text.replace(/```json\s*/gi, '').replace(/```/g, '').trim();
+      const a = s.indexOf('{'), b = s.lastIndexOf('}');
+      if (a !== -1 && b !== -1) {
+        try { return JSON.parse(s.slice(a, b + 1)); } catch (e) {}
+      }
+      return null;
+    }
+
+    function compressFileToDataUrl(file, maxSide = 768) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const img = new Image();
+          img.onload = () => {
+            let w = img.width, h = img.height;
+            if (Math.max(w, h) > maxSide) {
+              const r = maxSide / Math.max(w, h);
+              w = Math.round(w * r); h = Math.round(h * r);
+            }
+            const c = document.createElement('canvas');
+            c.width = w; c.height = h;
+            c.getContext('2d').drawImage(img, 0, 0, w, h);
+            resolve(c.toDataURL('image/jpeg', 0.82));
+          };
+          img.onerror = () => resolve(ev.target.result);
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // =========================================================================
+    // 2. APP STATE
+    // =========================================================================
+    const TODAY_STR = '2026-12-04';
+
+    const USERS = {
+      me: { id: 'me', name: '我', short: '我', avatar: '', bg: 'linear-gradient(135deg,#E18A77,#C9604D)' },
+      ta: { id: 'ta', name: 'TA', short: 'TA', avatar: '', bg: 'linear-gradient(135deg,#7FA38D,#5A7F69)' }
+    };
+
+    // Theme Settings (Controlled in pure ⚙️ 设置)
+    const themeState = {
+      mode: 'light',      // light | dark
+      palette: 'cream',   // cream | blush | sage | sky | caramel
+      radius: 'soft'      // soft | sharp
+    };
+
+    const PALETTES = [
+      { id: 'cream', name: '奶油暖白', swatch: 'linear-gradient(135deg,#FAF7F3,#D46B58)' },
+      { id: 'blush', name: '初恋樱雾', swatch: 'linear-gradient(135deg,#FDF7F8,#D46C84)' },
+      { id: 'sage', name: '森系薄荷', swatch: 'linear-gradient(135deg,#F5F8F6,#5C856C)' },
+      { id: 'sky', name: '海盐晴空', swatch: 'linear-gradient(135deg,#F5F8FC,#537FA8)' },
+      { id: 'caramel', name: '燕麦焦糖', swatch: 'linear-gradient(135deg,#F9F5EE,#B88041)' }
+    ];
+
+    // Days Matter Theme Gradients
+    const DM_THEMES = [
+      { id: 'sunset', name: '落日玫瑰', bg: 'linear-gradient(155deg,#E4846E 0%,#B85042 100%)', head: '#C95A49' },
+      { id: 'night', name: '暮夜星蓝', bg: 'linear-gradient(155deg,#354C6C 0%,#1E2B40 100%)', head: '#2B3F5C' },
+      { id: 'forest', name: '森系鼠尾', bg: 'linear-gradient(155deg,#6E9A7F 0%,#3E644D 100%)', head: '#507A60' },
+      { id: 'latte', name: '焦糖拿铁', bg: 'linear-gradient(155deg,#C49562 0%,#8B5E34 100%)', head: '#A67545' },
+      { id: 'lavender', name: '紫雾梦境', bg: 'linear-gradient(155deg,#8F7CA8 0%,#5B4A73 100%)', head: '#73608C' },
+      { id: 'obsidian', name: '极简曜黑', bg: 'linear-gradient(155deg,#3B3634 0%,#1A1817 100%)', head: '#2B2725' }
+    ];
+
+    let countdowns = [
+      { id: 'dm1', title: '我们在一起', date: '2025-07-02', repeatYearly: false, pinned: true, theme: 'sunset' },
+      { id: 'dm2', title: '跨年烛光晚餐', date: '2026-12-31', repeatYearly: true, pinned: false, theme: 'night' },
+      { id: 'dm3', title: 'TA 的生日', date: '2027-02-14', repeatYearly: true, pinned: false, theme: 'lavender' },
+      { id: 'dm4', title: '第一次一起做饭', date: '2026-11-18', repeatYearly: false, pinned: false, theme: 'forest' }
+    ];
+    let dmFocusId = null;
+
+    let categories = [
+      { id: 'meal', name: '餐桌', icon: '🍽️', color: '#D46B58' },
+      { id: 'moment', name: '瞬间', icon: '✨', color: '#C28F47' },
+      { id: 'date', name: '探店', icon: '☕', color: '#5E846C' }
+    ];
+
+    const ALL_DOCK_MODULES = [
+      { id: 'home', name: '首页', ico: '🏡' },
+      { id: 'days', name: '纪念日', ico: '⏳' },
+      { id: 'spin', name: '吃什么', ico: '🎲' },
+      { id: 'settings', name: '设置', ico: '⚙️' },
+      { id: 'wishlist', name: '心愿单', ico: '💌' },
+      { id: 'stats', name: '统计', ico: '📊' },
+      { id: 'blindbox', name: '盲盒', ico: '🎁' }
+    ];
+    let dockSlots = ['home', 'days', 'spin', 'settings'];
+    let editingSlotIdx = 3; // Which slot (0..3) is selected in Setting's visual slot editor
+
+    let wishlist = [
+      { id: 'w1', text: '周末一起炖一锅番茄牛腩煲', done: false },
+      { id: 'w2', text: '复刻 11/18 封神的红烧鸡腿', done: false },
+      { id: 'w3', text: '买一套好看的日式陶瓷碗', done: true }
+    ];
+
+    let coverConfig = {
+      mode: 'slideshow',
+      slideshowCats: ['moment', 'meal'],
+      fixedPhoto: 'miniprogram/assets/photos/IMG_9749.jpg'
+    };
+    let heroSlideTick = 0;
+    let heroTimer = null;
+
+    let currentRole = 'me';
+    let activePage = 'home';
+    let homeView = 'wall'; // wall | calendar | timeline
+    let selectedCats = [];
+    let calYear = 2026, calMonth = 11, selectedCalDate = '2026-11-18';
+    let carouselEnabled = true, carouselTick = 0, carouselTimer = null;
+
+    let records = [
+      {
+        id: 'r10', date: '2026-11-30', time: '17:30', categoryId: 'moment', mealType: '傍晚',
+        title: '抱着手机睡着的小可爱',
+        note: '傍晚五点半悄悄拍下这一幕，软乎乎的小熊被窝，手机还攥在手里舍不得放。',
+        photo: 'miniprogram/assets/photos/IMG_9778.jpg',
+        tags: ['#心动瞬间', '#宅家日常'], author: 'me', likes: ['me', 'ta'],
+        comments: [{ author: 'ta', text: '哈哈哈居然偷拍我！不过这张还挺温馨的 🧸' }]
+      },
+      {
+        id: 'r9', date: '2026-11-29', time: '19:15', categoryId: 'meal', mealType: '晚餐',
+        title: '浓郁番茄肉末鸡蛋卤',
+        note: '熬出沙的番茄配肉末鸡蛋，拌米饭拌面都绝绝子。',
+        photo: 'miniprogram/assets/photos/IMG_9777.jpg',
+        tags: ['#下饭神器', '#家常菜'], author: 'ta', likes: ['me'], comments: []
+      },
+      {
+        id: 'r8', date: '2026-11-28', time: '12:23', categoryId: 'meal', mealType: '午餐',
+        title: '双人份番茄鸡蛋拌面',
+        note: '周末睡到自然醒的午餐！两碗白面条配红花筷子，一人一半刚好光盘。',
+        photo: 'miniprogram/assets/photos/IMG_9749.jpg',
+        tags: ['#面食控', '#一起吃'], author: 'me', likes: ['me', 'ta'],
+        comments: [{ author: 'ta', text: '这个番茄卤炒得超浓，下次还要吃！' }]
+      },
+      {
+        id: 'r7', date: '2026-11-25', time: '18:58', categoryId: 'meal', mealType: '晚餐',
+        title: '白菜腐竹虫草花一锅烩',
+        note: '冷天就适合满满一锅暖胃大乱炖，有菜有肉有腐竹，配杯果汁超解腻。',
+        photo: 'miniprogram/assets/photos/IMG_9690.jpg',
+        tags: ['#暖胃一锅炖', '#家常硬菜'], author: 'me', likes: ['ta'], comments: []
+      },
+      {
+        id: 'r6', date: '2026-11-24', time: '20:25', categoryId: 'meal', mealType: '晚餐',
+        title: '酸辣土豆丝炒面配凉拌豆皮',
+        note: '晚上八点多的加餐级丰盛晚饭，一边辣豆皮一边土豆丝炒面，碳水快乐加倍！',
+        photo: 'miniprogram/assets/photos/IMG_9661.jpg',
+        tags: ['#碳水快乐', '#香辣', '#面食控'], author: 'ta', likes: ['me', 'ta'],
+        comments: [{ author: 'me', text: '豆皮辣度刚刚好，香迷糊了 🤤' }]
+      },
+      {
+        id: 'r5', date: '2026-11-22', time: '18:31', categoryId: 'meal', mealType: '晚餐',
+        title: '香菇青菜鸡蛋炒面',
+        note: '今天太勤快啦，午晚连做两顿！晚上这锅炒面锅气十足。',
+        photo: 'miniprogram/assets/photos/IMG_9623.jpg',
+        tags: ['#面食控', '#锅气满满'], author: 'me', likes: ['ta'], comments: []
+      },
+      {
+        id: 'r4', date: '2026-11-22', time: '13:31', categoryId: 'meal', mealType: '午餐',
+        title: '酸辣土豆丝配葱花大花卷',
+        note: '软乎乎的大花卷直接卧在土豆丝上吸满汤汁，简单又治愈。',
+        photo: 'miniprogram/assets/photos/IMG_9616.jpg',
+        tags: ['#快手午餐', '#家常菜'], author: 'ta', likes: ['me', 'ta'], comments: []
+      },
+      {
+        id: 'r3', date: '2026-11-19', time: '20:20', categoryId: 'meal', mealType: '晚餐',
+        title: '香菇白菜肉末卤拌面',
+        note: '摆好两只小白碗和牛肉酱，热腾腾的肉末卤往面条上一浇，瞬间治愈一整天。',
+        photo: 'miniprogram/assets/photos/IMG_9524.jpg',
+        tags: ['#面食控', '#一起吃'], author: 'me', likes: ['me', 'ta'], comments: []
+      },
+      {
+        id: 'r2', date: '2026-11-18', time: '19:34', categoryId: 'meal', mealType: '晚餐',
+        title: '红烧鸡腿配小青菜',
+        note: '今晚加菜！鸡腿划刀焖得超入味，油亮诱人，配两棵脆嫩小青菜。',
+        photo: 'miniprogram/assets/photos/IMG_9488.jpg',
+        tags: ['#家常硬菜', '#鸡腿', '#招牌菜'], author: 'me', likes: ['me', 'ta'],
+        comments: [{ author: 'ta', text: '这个鸡腿封神了！记入我们的招牌菜谱 👏' }]
+      },
+      {
+        id: 'r1', date: '2026-11-18', time: '18:49', categoryId: 'meal', mealType: '晚餐',
+        title: '土豆腐竹青椒焖肉片',
+        note: '土豆炖得沙沙绵绵的，腐竹吸饱了肉汁，和红烧鸡腿凑成超级满足的一桌晚饭！',
+        photo: 'miniprogram/assets/photos/IMG_9486.jpg',
+        tags: ['#家常硬菜', '#一起吃'], author: 'ta', likes: ['me'], comments: []
+      }
+    ];
+
+    // =========================================================================
+    // 3. HELPERS
+    // =========================================================================
+    function applyTheme() {
+      const vp = document.getElementById('phoneViewport');
+      vp.dataset.mode = themeState.mode;
+      vp.dataset.palette = themeState.palette;
+      vp.dataset.radius = themeState.radius;
+    }
+
+    function getCat(id) {
+      return categories.find(c => c.id === id) || categories[0] || { id: 'other', name: '日常', icon: '📌', color: '#888' };
+    }
+    function getDmTheme(id) {
+      return DM_THEMES.find(t => t.id === id) || DM_THEMES[0];
+    }
+    function getFilteredRecords() {
+      return records
+        .filter(r => selectedCats.length === 0 || selectedCats.includes(r.categoryId))
+        .sort((a, b) => (b.date + ' ' + b.time).localeCompare(a.date + ' ' + a.time));
+    }
+    function inferMealType(timeStr, catId) {
+      if (catId !== 'meal') return getCat(catId).name;
+      const h = parseInt((timeStr || '12:00').split(':')[0], 10);
+      if (h >= 5 && h < 10) return '早餐';
+      if (h >= 10 && h < 14) return '午餐';
+      if (h >= 14 && h < 17) return '下午茶';
+      if (h >= 17 && h < 21) return '晚餐';
+      return '夜宵';
+    }
+    function formatDateMeta(dateStr) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      const w = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'][dt.getDay()];
+      return { short: `${m}月${d}日`, dot: `${m}.${String(d).padStart(2, '0')}`, week: w, full: `${y}年${m}月${d}日 ${w}` };
+    }
+    function calcDaysMatter(item) {
+      const today = new Date(TODAY_STR + 'T00:00:00');
+      let target = new Date(item.date + 'T00:00:00');
+      if (item.repeatYearly && target < today) {
+        target.setFullYear(today.getFullYear());
+        if (target < today) target.setFullYear(today.getFullYear() + 1);
+      }
+      const diff = Math.round((target - today) / 86400000);
+      const abs = Math.abs(diff);
+      const weeks = Math.floor(abs / 7);
+      const months = (abs / 30.4).toFixed(1);
+      if (diff === 0) return { mode: 'today', label: '就是今天', prefix: '就在今天', days: 0, extra: '祝这一天闪闪发光 ✨' };
+      if (diff > 0) return { mode: 'countdown', label: '还有', prefix: `距离 ${item.title} 还有`, days: diff, extra: `约 ${weeks} 周 · ${months} 个月` };
+      return { mode: 'countup', label: '已经', prefix: `${item.title} 已经`, days: abs, extra: `共走过 ${weeks} 周 · 约 ${months} 个月` };
+    }
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(t._tid);
+      t._tid = setTimeout(() => t.classList.remove('show'), 2100);
+    }
+    function switchRole(role) {
+      currentRole = role;
+      document.getElementById('roleMe').classList.toggle('active', role === 'me');
+      document.getElementById('roleTa').classList.toggle('active', role === 'ta');
+      renderAll();
+      showToast(`视角：${USERS[role].name}`);
+    }
+
+    // =========================================================================
+    // 4. DOCK & NAVIGATION
+    // =========================================================================
+    function renderDock() {
+      const dock = document.getElementById('bottomDock');
+      const mkBtn = id => {
+        const m = ALL_DOCK_MODULES.find(x => x.id === id);
+        if (!m) return '';
+        return `
+          <button class="dock-btn ${activePage === m.id ? 'active' : ''}" onclick="openPage('${m.id}')">
+            <span class="ico">${m.ico}</span><span>${m.name}</span>
+          </button>
+        `;
+      };
+      dock.innerHTML = `
+        ${mkBtn(dockSlots[0])}${mkBtn(dockSlots[1])}
+        <button class="dock-add" onclick="openPublish()">+</button>
+        ${mkBtn(dockSlots[2])}${mkBtn(dockSlots[3])}
+      `;
+    }
+
+    function openPage(id) {
+      activePage = id;
+      closeDmFocus();
+      renderAll();
+    }
+
+    function renderAll() {
+      applyTheme();
+      renderDock();
+      const body = document.getElementById('scrollBody');
+      if (activePage === 'home') renderHomePage(body);
+      else if (activePage === 'days') renderDaysMatterPage(body);
+      else if (activePage === 'spin') renderSpinPage(body);
+      else if (activePage === 'settings') renderSettingsPage(body);
+      else if (activePage === 'wishlist') renderWishlistPage(body);
+      else if (activePage === 'stats') renderStatsPage(body);
+      else if (activePage === 'blindbox') renderBlindboxPage(body);
+    }
+
+    // =========================================================================
+    // 5. HOME PAGE (Direct-Tap Cover, 3 Clean Views, Organic Leaf Timeline)
+    // =========================================================================
+    function getHeroPhotos() {
+      if (coverConfig.mode === 'fixed') return [coverConfig.fixedPhoto];
+      const pool = records
+        .filter(r => coverConfig.slideshowCats.length === 0 || coverConfig.slideshowCats.includes(r.categoryId))
+        .map(r => r.photo);
+      return pool.length ? pool : [coverConfig.fixedPhoto];
+    }
+
+    function renderHomePage(body) {
+      const heroPhotos = getHeroPhotos();
+      const activeHeroIdx = heroPhotos.length > 1 ? (heroSlideTick % heroPhotos.length) : 0;
+      const pinnedDm = countdowns.find(c => c.pinned) || countdowns[0];
+      const dmInfo = calcDaysMatter(pinnedDm);
+
+      const mkAv = (u, cls) => `
+        <div class="av ${cls || ''}" style="background:${u.bg}" onclick="event.stopPropagation();openAvatarSheet('${u.id}')">
+          ${u.avatar ? `<img src="${u.avatar}" />` : u.short}
+        </div>
+      `;
+
+      body.innerHTML = `
+        <header class="couple-hero">
+          <div class="hero-slides" id="heroSlides" onclick="openCoverSheet()" title="点击更换封面">
+            ${heroPhotos.map((src, i) => `<img class="hero-slide-img ${i === activeHeroIdx ? 'active' : ''}" src="${src}" />`).join('')}
+          </div>
+          <div class="hero-scrim"></div>
+          <div class="hero-content">
+            <div class="couple-meta">
+              <div class="avatar-pair">${mkAv(USERS.me)}${mkAv(USERS.ta, 'partner')}</div>
+              <div class="couple-title">食光与你</div>
+            </div>
+            <div class="dm-hero-pill" onclick="event.stopPropagation();openDmFocus('${pinnedDm.id}')">
+              <div class="dm-hero-top">${pinnedDm.title} · ${dmInfo.label}</div>
+              <div class="dm-hero-val">
+                <span class="dm-hero-num ${dmInfo.mode}">${dmInfo.days}</span>
+                <span class="dm-hero-unit">天</span>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <div class="sticky-controls">
+          <div class="seg-bar">
+            <button class="seg-btn ${homeView === 'wall' ? 'active' : ''}" onclick="homeView='wall';renderAll()">照片墙</button>
+            <button class="seg-btn ${homeView === 'calendar' ? 'active' : ''}" onclick="homeView='calendar';renderAll()">照片日历</button>
+            <button class="seg-btn ${homeView === 'timeline' ? 'active' : ''}" onclick="homeView='timeline';renderAll()">时间轴</button>
+          </div>
+          <div class="cat-bar-wrap">
+            <div class="cat-scroll">
+              <button class="cat-pill ${selectedCats.length === 0 ? 'active' : ''}" onclick="toggleCatFilter('all')">全部</button>
+              ${categories.map(c => {
+                const on = selectedCats.includes(c.id);
+                return `<button class="cat-pill ${on ? 'active' : ''}" onclick="toggleCatFilter('${c.id}')">${c.icon} ${c.name}${on && selectedCats.length > 1 ? ' ✓' : ''}</button>`;
+              }).join('')}
+              <button class="cat-pill add-cat" onclick="openCatManager()">＋</button>
+            </div>
+            <div class="carousel-toggle ${homeView === 'calendar' ? 'show' : ''}" onclick="toggleCarousel()">
+              <span>轮播</span>
+              <div class="mini-switch ${carouselEnabled ? 'on' : ''}"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="view-stage" id="homeStage"></div>
+      `;
+
+      const stage = document.getElementById('homeStage');
+      const list = getFilteredRecords();
+      if (!list.length) {
+        stage.innerHTML = `<div style="text-align:center;padding:56px 20px;color:var(--ink-3);font-size:13px;">还没有照片，点底部 + 记一笔吧</div>`;
+      } else if (homeView === 'wall') renderWallView(stage, list);
+      else if (homeView === 'calendar') renderCalendarView(stage, list);
+      else renderLeafTimelineView(stage, list);
+
+      startHeroSlideshow();
+      if (homeView === 'calendar') startCarouselLoop();
+      else clearInterval(carouselTimer);
+    }
+
+    function toggleCatFilter(catId) {
+      if (catId === 'all') selectedCats = [];
+      else {
+        const i = selectedCats.indexOf(catId);
+        if (i >= 0) selectedCats.splice(i, 1);
+        else selectedCats.push(catId);
+        if (selectedCats.length === categories.length) selectedCats = [];
+      }
+      renderAll();
+    }
+
+    function startHeroSlideshow() {
+      clearInterval(heroTimer);
+      if (coverConfig.mode !== 'slideshow') return;
+      heroTimer = setInterval(() => {
+        if (activePage !== 'home' || coverConfig.mode !== 'slideshow') return;
+        const imgs = document.querySelectorAll('#heroSlides .hero-slide-img');
+        if (imgs.length <= 1) return;
+        heroSlideTick++;
+        const idx = heroSlideTick % imgs.length;
+        imgs.forEach((im, i) => im.classList.toggle('active', i === idx));
+      }, 3600);
+    }
+
+    function renderWallView(stage, list) {
+      const grouped = {};
+      list.forEach(r => (grouped[r.date] = grouped[r.date] || []).push(r));
+      stage.innerHTML = Object.keys(grouped).sort((a, b) => b.localeCompare(a)).map(date => {
+        const f = formatDateMeta(date);
+        return `
+          <div class="wall-day">
+            <div class="wall-day-head"><div class="wall-date">${f.short}<span>${f.week}</span></div></div>
+            <div class="wall-grid">
+              ${grouped[date].map(r => `
+                <div class="wall-tile" onclick="openDetail('${r.id}')">
+                  <img src="${r.photo}" loading="lazy" />
+                  <div class="tile-cat-dot">${getCat(r.categoryId).icon}</div>
+                  <div class="tile-time">${r.time}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderCalendarView(stage, list) {
+      const byDate = {};
+      list.forEach(r => (byDate[r.date] = byDate[r.date] || []).push(r));
+      const firstDay = new Date(calYear, calMonth - 1, 1).getDay();
+      const daysInMonth = new Date(calYear, calMonth, 0).getDate();
+      const pad = n => String(n).padStart(2, '0');
+      if (!byDate[selectedCalDate]) {
+        const inMonth = Object.keys(byDate).filter(d => d.startsWith(`${calYear}-${pad(calMonth)}`)).sort((a, b) => b.localeCompare(a));
+        if (inMonth.length) selectedCalDate = inMonth[0];
+      }
+
+      let cells = '';
+      for (let i = 0; i < firstDay; i++) cells += `<div class="cal-cell empty"></div>`;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const ds = `${calYear}-${pad(calMonth)}-${pad(d)}`;
+        const items = byDate[ds] || [];
+        const isSel = ds === selectedCalDate;
+        if (items.length) {
+          const isMulti = items.length > 1;
+          const activeIdx = (isMulti && carouselEnabled) ? (carouselTick % items.length) : 0;
+          cells += `
+            <div class="cal-cell has-photo ${isMulti ? 'has-multi' : ''} ${isSel ? 'selected' : ''}" onclick="selectedCalDate='${ds}';renderAll()">
+              ${items.map((it, idx) => `<img class="cal-slide ${idx === activeIdx ? 'active' : ''}" src="${it.photo}" />`).join('')}
+              <span class="cal-day-num">${d}</span>
+              ${isMulti ? `<span class="cal-multi-count">${items.length}</span>` : ''}
+              ${isMulti ? `<div class="cal-dots">${items.map((_, idx) => `<span class="cal-dot ${idx === activeIdx ? 'active' : ''}"></span>`).join('')}</div>` : ''}
+            </div>
+          `;
+        } else cells += `<div class="cal-cell"><span class="cal-day-num">${d}</span></div>`;
+      }
+
+      const dayItems = byDate[selectedCalDate] || [];
+      const fSel = formatDateMeta(selectedCalDate);
+      stage.innerHTML = `
+        <div class="cal-card">
+          <div class="cal-nav">
+            <div class="cal-month">${calYear}年 ${calMonth}月</div>
+            <div class="cal-arrows">
+              <button class="cal-arr" onclick="shiftMonth(-1)">‹</button>
+              <button class="cal-arr" onclick="shiftMonth(1)">›</button>
+            </div>
+          </div>
+          <div class="cal-weekdays"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>
+          <div class="cal-grid">${cells}</div>
+        </div>
+        <div class="cal-day-drawer">
+          <div class="cal-drawer-title"><div>${fSel.short} ${fSel.week}</div><span>${dayItems.length ? dayItems.length + ' 条' : '暂无'}</span></div>
+          ${dayItems.map(r => `
+            <div class="compact-card" onclick="openDetail('${r.id}')">
+              <img src="${r.photo}" />
+              <div style="flex:1;min-width:0;">
+                <div style="font-size:11px;color:var(--accent);font-weight:600;">${getCat(r.categoryId).icon} ${r.mealType} · ${r.time}</div>
+                <div style="font-size:14px;font-weight:700;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${r.title}</div>
+              </div>
+              <span style="color:var(--ink-3);font-size:16px;">›</span>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+    function shiftMonth(delta) {
+      calMonth += delta;
+      if (calMonth < 1) { calMonth = 12; calYear--; }
+      if (calMonth > 12) { calMonth = 1; calYear++; }
+      renderAll();
+    }
+    function toggleCarousel() {
+      carouselEnabled = !carouselEnabled;
+      if (!carouselEnabled) carouselTick = 0;
+      renderAll();
+    }
+    function startCarouselLoop() {
+      clearInterval(carouselTimer);
+      if (!carouselEnabled) return;
+      carouselTimer = setInterval(() => {
+        if (activePage !== 'home' || homeView !== 'calendar' || !carouselEnabled) return;
+        carouselTick++;
+        document.querySelectorAll('.cal-cell.has-multi').forEach(cell => {
+          const slides = cell.querySelectorAll('.cal-slide');
+          const dots = cell.querySelectorAll('.cal-dot');
+          const idx = carouselTick % slides.length;
+          slides.forEach((s, i) => s.classList.toggle('active', i === idx));
+          dots.forEach((d, i) => d.classList.toggle('active', i === idx));
+        });
+      }, 2400);
+    }
+
+    // Enhanced Organic Curved-Twig Leaf Timeline!
+    function renderLeafTimelineView(stage, list) {
+      const grouped = {};
+      list.forEach(r => (grouped[r.date] = grouped[r.date] || []).push(r));
+      let seq = 0;
+
+      const groupsHtml = Object.keys(grouped).sort((a, b) => b.localeCompare(a)).map(date => {
+        const f = formatDateMeta(date);
+        const rows = grouped[date].map(r => {
+          const isLeft = (seq++ % 2 === 0);
+          const delay = Math.min(seq * 45, 320);
+          const cat = getCat(r.categoryId);
+          const cardHtml = `
+            <div class="leaf-card ${isLeft ? 'left-shape' : 'right-shape'}" onclick="openDetail('${r.id}')">
+              <div class="leaf-img-wrap">
+                <img src="${r.photo}" loading="lazy" />
+                <div class="leaf-grad">
+                  <span class="leaf-title">${r.title}</span>
+                  <span class="leaf-time">${r.time}</span>
+                </div>
+              </div>
+            </div>
+          `;
+          const whisperHtml = `
+            <div class="leaf-side-whisper ${isLeft ? '' : 'right-align'}">
+              <span class="leaf-cat-chip">${cat.icon} ${r.mealType}</span>
+              <span class="leaf-time-echo">${r.time}</span>
+            </div>
+          `;
+          const twig = isLeft
+            ? `<svg class="twig-svg to-left" viewBox="0 0 24 22"><path d="M24 12 C16 12, 10 5, 0 11" stroke="var(--accent)" stroke-width="1.6" fill="none" stroke-linecap="round" opacity="0.55"/><circle cx="11" cy="7.5" r="2.2" fill="var(--accent)" opacity="0.45"/></svg>`
+            : `<svg class="twig-svg to-right" viewBox="0 0 24 22"><path d="M0 12 C8 12, 14 5, 24 11" stroke="var(--accent)" stroke-width="1.6" fill="none" stroke-linecap="round" opacity="0.55"/><circle cx="13" cy="7.5" r="2.2" fill="var(--accent)" opacity="0.45"/></svg>`;
+
+          return `
+            <div class="leaf-row" style="animation-delay:${delay}ms;">
+              <div>${isLeft ? cardHtml : whisperHtml}</div>
+              <div class="leaf-stem-cell">${twig}<div class="leaf-bud"></div></div>
+              <div>${isLeft ? whisperHtml : cardHtml}</div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="tree-day-group">
+            <div class="tree-date-node"><span class="tree-date-pulse"></span>${f.dot} ${f.week}</div>
+            <div class="tree-leaves">${rows}</div>
+          </div>
+        `;
+      }).join('');
+
+      stage.innerHTML = `<div class="tree-timeline"><div class="tree-spine"></div>${groupsHtml}</div>`;
+    }
+
+    // =========================================================================
+    // 6. DAYS MATTER (LIST + FULLSCREEN SINGLE FOCUS + EDITABLE!)
+    // =========================================================================
+    function renderDaysMatterPage(body) {
+      const sorted = countdowns.slice().sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+      body.innerHTML = `
+        <div class="subpage-wrap">
+          <div class="subpage-head">
+            <h2>纪念日</h2>
+            <button class="subpage-action" onclick="openDmEditor()">＋ 新增</button>
+          </div>
+          <div class="dm-list">
+            ${sorted.map(c => {
+              const info = calcDaysMatter(c);
+              const th = getDmTheme(c.theme);
+              return `
+                <div class="dm-card" onclick="openDmFocus('${c.id}')">
+                  <div class="dm-left">
+                    <div class="dm-title-row">
+                      <span class="dm-title">${c.title}</span>
+                      ${c.pinned ? '<span class="dm-pin-tag">首页</span>' : ''}
+                    </div>
+                    <div class="dm-sub">${c.date}${c.repeatYearly ? ' · 每年循环' : ''}</div>
+                  </div>
+                  <div class="dm-right" style="background:${th.bg};">
+                    <div class="dm-mode-lbl">${info.label}</div>
+                    <div class="dm-big-num">${info.days}</div>
+                    <div class="dm-unit">DAYS</div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function openDmFocus(id) {
+      dmFocusId = id;
+      const item = countdowns.find(c => c.id === id) || countdowns[0];
+      if (!item) return;
+      const info = calcDaysMatter(item);
+      const th = getDmTheme(item.theme);
+      const meta = formatDateMeta(item.date);
+      const overlay = document.getElementById('dmFocusOverlay');
+      overlay.style.background = th.bg;
+      overlay.innerHTML = `
+        <div class="dm-focus-nav">
+          <button class="dm-glass-btn" onclick="closeDmFocus()">‹ 返回</button>
+          <div style="display:flex;gap:7px;">
+            <button class="dm-glass-btn" onclick="pinCountdown('${item.id}')">${item.pinned ? '★ 已置顶首页' : '☆ 置顶首页'}</button>
+            <button class="dm-glass-btn" onclick="openDmEditor('${item.id}')">编辑</button>
+          </div>
+        </div>
+
+        <div class="dm-focus-body">
+          <div class="dm-plaque">
+            <div class="dm-plaque-head" style="background:${th.head};">${info.prefix}</div>
+            <div class="dm-plaque-num-wrap">
+              <div class="dm-plaque-num" style="color:${th.head};">${info.days}</div>
+              <div class="dm-plaque-sub-unit">DAYS</div>
+            </div>
+            <div class="dm-plaque-foot">
+              <div>目标日：${meta.full}</div>
+              <div style="opacity:0.75;font-size:11px;">${info.extra}</div>
+            </div>
+          </div>
+
+          <div class="dm-focus-dots">
+            ${countdowns.map(c => `<span class="dm-focus-dot ${c.id === item.id ? 'active' : ''}" onclick="openDmFocus('${c.id}')"></span>`).join('')}
+          </div>
+        </div>
+      `;
+      overlay.classList.add('open');
+    }
+
+    function closeDmFocus() {
+      dmFocusId = null;
+      document.getElementById('dmFocusOverlay').classList.remove('open');
+    }
+
+    function pinCountdown(id) {
+      countdowns.forEach(c => c.pinned = (c.id === id));
+      if (dmFocusId) openDmFocus(id);
+      renderAll();
+      showToast('已置顶到主页');
+    }
+
+    let dmEditState = null;
+    function openDmEditor(editId) {
+      const existing = editId ? countdowns.find(c => c.id === editId) : null;
+      dmEditState = existing
+        ? Object.assign({}, existing)
+        : { id: null, title: '', date: '2027-01-01', repeatYearly: false, pinned: false, theme: 'sunset' };
+      renderDmEditor();
+      document.getElementById('dmMask').classList.add('open');
+    }
+
+    function renderDmEditor() {
+      const d = dmEditState;
+      document.getElementById('dmSheet').innerHTML = `
+        <div class="sheet-handle"></div>
+        <div class="sheet-head">
+          <h3>${d.id ? '编辑计时牌' : '新增计时牌'}</h3>
+          <button class="close-x" onclick="closeSheet('dmMask')">×</button>
+        </div>
+        <div class="pub-field"><label>事件名称</label><input class="pub-input" value="${d.title}" oninput="dmEditState.title=this.value" placeholder="如：我们在一起 / TA的生日" /></div>
+        <div class="pub-field"><label>目标日期（过去自动正数 · 未来自动倒数）</label><input type="date" class="pub-input" value="${d.date}" onchange="dmEditState.date=this.value" /></div>
+        <div class="pub-field">
+          <label>氛围主题色</label>
+          <div style="display:flex;gap:9px;margin-top:4px;">
+            ${DM_THEMES.map(t => `
+              <div onclick="dmEditState.theme='${t.id}';renderDmEditor()" style="flex:1;height:32px;border-radius:10px;background:${t.bg};cursor:pointer;border:2.5px solid ${d.theme === t.id ? 'var(--ink)' : 'transparent'};"></div>
+            `).join('')}
+          </div>
+        </div>
+        <div class="pub-field" style="display:flex;align-items:center;gap:8px;font-size:13px;">
+          <input type="checkbox" id="dmRepCb" ${d.repeatYearly ? 'checked' : ''} onchange="dmEditState.repeatYearly=this.checked" />
+          <label for="dmRepCb" style="margin:0;">每年循环</label>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:6px;">
+          ${d.id ? `<button class="primary-btn" style="flex:0.45;background:var(--surface-2);color:#C75D4B;" onclick="deleteCountdown('${d.id}')">删除</button>` : ''}
+          <button class="primary-btn" style="flex:1;" onclick="saveDmEditor()">保存</button>
+        </div>
+      `;
+    }
+
+    function saveDmEditor() {
+      const d = dmEditState;
+      if (!d.title.trim() || !d.date) return showToast('请填写名称和日期');
+      if (d.id) {
+        const idx = countdowns.findIndex(c => c.id === d.id);
+        if (idx >= 0) countdowns[idx] = Object.assign({}, d, { title: d.title.trim() });
+      } else {
+        d.id = 'dm' + Date.now();
+        d.title = d.title.trim();
+        countdowns.unshift(d);
+      }
+      closeSheet('dmMask');
+      renderAll();
+      if (dmFocusId) openDmFocus(d.id);
+      showToast('已保存');
+    }
+
+    function deleteCountdown(id) {
+      if (countdowns.length <= 1) return showToast('至少保留 1 条');
+      countdowns = countdowns.filter(c => c.id !== id);
+      if (!countdowns.some(c => c.pinned)) countdowns[0].pinned = true;
+      closeSheet('dmMask');
+      closeDmFocus();
+      renderAll();
+      showToast('已删除');
+    }
+
+    // =========================================================================
+    // 7. PURE 「设置 (SETTING)」: APPEARANCE + 4-SLOT DOCK EDITOR (NO BUG!)
+    // =========================================================================
+    function renderSettingsPage(body) {
+      const activeSlotModId = dockSlots[editingSlotIdx];
+      body.innerHTML = `
+        <div class="subpage-wrap">
+          <div class="subpage-head"><h2>设置</h2></div>
+
+          <!-- 1. Theme & Appearance -->
+          <div class="space-card">
+            <h3>🎨 外观与风格</h3>
+            <div class="mode-switch-row">
+              <div class="mode-card ${themeState.mode === 'light' ? 'active' : ''}" onclick="themeState.mode='light';renderAll()">☀️ 白天模式</div>
+              <div class="mode-card ${themeState.mode === 'dark' ? 'active' : ''}" onclick="themeState.mode='dark';renderAll()">🌙 夜晚模式</div>
+            </div>
+            <div style="font-size:11.5px;color:var(--ink-3);margin-bottom:9px;">主题色盘</div>
+            <div class="palette-row" style="margin-bottom:14px;">
+              ${PALETTES.map(p => `
+                <button class="swatch-btn ${themeState.palette === p.id ? 'active' : ''}" onclick="themeState.palette='${p.id}';renderAll()">
+                  <span class="swatch-dot" style="background:${p.swatch};"></span>
+                  <span>${p.name}</span>
+                </button>
+              `).join('')}
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--border);padding-top:11px;font-size:12.5px;">
+              <span style="font-weight:600;">卡片圆角风格</span>
+              <div style="display:flex;gap:6px;">
+                <button class="c-opt ${themeState.radius === 'soft' ? 'active' : ''}" onclick="themeState.radius='soft';renderAll()">温润柔圆</button>
+                <button class="c-opt ${themeState.radius === 'sharp' ? 'active' : ''}" onclick="themeState.radius='sharp';renderAll()">极简利落</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. Clean 4-Slot Visual Bottom Dock Editor -->
+          <div class="space-card">
+            <h3>🧩 自定义底部栏 <span>点击槽位替换或左右移位</span></h3>
+            <div class="dock-preview-slots">
+              ${[0, 1].map(i => {
+                const m = ALL_DOCK_MODULES.find(x => x.id === dockSlots[i]);
+                return `<div class="slot-box ${editingSlotIdx === i ? 'editing' : ''}" onclick="editingSlotIdx=${i};renderAll()"><span class="s-ico">${m.ico}</span><span class="s-name">${m.name}</span></div>`;
+              }).join('')}
+              <div class="slot-plus">+</div>
+              ${[2, 3].map(i => {
+                const m = ALL_DOCK_MODULES.find(x => x.id === dockSlots[i]);
+                return `<div class="slot-box ${editingSlotIdx === i ? 'editing' : ''}" onclick="editingSlotIdx=${i};renderAll()"><span class="s-ico">${m.ico}</span><span class="s-name">${m.name}</span></div>`;
+              }).join('')}
+            </div>
+
+            <div class="slot-reorder">
+              <button class="slot-move-btn" onclick="moveEditingSlot(-1)">← 左移槽位</button>
+              <button class="slot-move-btn" onclick="moveEditingSlot(1)">右移槽位 →</button>
+            </div>
+
+            <div class="dock-pool-grid">
+              ${ALL_DOCK_MODULES.map(m => {
+                const inUse = dockSlots.includes(m.id);
+                const isCurrent = activeSlotModId === m.id;
+                return `
+                  <div class="pool-chip ${isCurrent ? 'in-use' : ''}" onclick="assignSlotModule('${m.id}')">
+                    ${m.ico} ${m.name}${inUse && !isCurrent ? ' ·' : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function moveEditingSlot(delta) {
+      const target = editingSlotIdx + delta;
+      if (target < 0 || target > 3) return;
+      const tmp = dockSlots[editingSlotIdx];
+      dockSlots[editingSlotIdx] = dockSlots[target];
+      dockSlots[target] = tmp;
+      editingSlotIdx = target;
+      renderAll();
+    }
+
+    function assignSlotModule(modId) {
+      const existingIdx = dockSlots.indexOf(modId);
+      if (existingIdx === editingSlotIdx) return;
+      if (existingIdx >= 0) {
+        // Smart swap! Never blocks moving "设置" or any module anywhere!
+        const tmp = dockSlots[editingSlotIdx];
+        dockSlots[editingSlotIdx] = modId;
+        dockSlots[existingIdx] = tmp;
+      } else {
+        // Prevent completely removing 'settings' (only swap its slot if needed)
+        if (dockSlots[editingSlotIdx] === 'settings') {
+          return showToast('点「左移/右移」可任意调换设置的位置哦');
+        }
+        dockSlots[editingSlotIdx] = modId;
+      }
+      renderAll();
+    }
+
+    // =========================================================================
+    // 8. OTHER OPTIONAL MODULES (Spin / Wishlist / Stats / Blindbox)
+    // =========================================================================
+    let currentSpinId = 'r2';
+    function renderSpinPage(body) {
+      const meals = records.filter(r => r.categoryId === 'meal');
+      const pick = meals.find(m => m.id === currentSpinId) || meals[0];
+      body.innerHTML = `
+        <div class="subpage-wrap">
+          <div class="subpage-head"><h2>今天吃什么</h2></div>
+          <div class="space-card" style="text-align:center;padding:24px 16px;">
+            ${pick ? `
+              <img src="${pick.photo}" style="width:215px;height:215px;border-radius:24px;object-fit:cover;box-shadow:var(--shadow-sm);cursor:pointer;" onclick="openDetail('${pick.id}')" />
+              <div style="font-size:18px;font-weight:800;margin-top:14px;">${pick.title}</div>
+              <div style="font-size:12px;color:var(--ink-3);margin:4px 0 18px;">${pick.date} · ${pick.time}</div>
+            ` : '<div style="padding:30px;color:var(--ink-3);">暂无菜谱</div>'}
+            <button class="primary-btn" id="spinGoBtn" onclick="runSpin()">🎲 摇一道我们的私房菜</button>
+          </div>
+        </div>
+      `;
+    }
+    function runSpin() {
+      const meals = records.filter(r => r.categoryId === 'meal');
+      if (!meals.length) return;
+      let n = 0;
+      const iv = setInterval(() => {
+        currentSpinId = meals[Math.floor(Math.random() * meals.length)].id;
+        renderAll();
+        if (++n >= 7) clearInterval(iv);
+      }, 95);
+    }
+
+    function renderWishlistPage(body) {
+      body.innerHTML = `
+        <div class="subpage-wrap">
+          <div class="subpage-head"><h2>心愿单</h2></div>
+          <div style="display:flex;gap:8px;margin-bottom:14px;">
+            <input id="wishInput" class="pub-input" placeholder="下次想一起做什么…" onkeydown="if(event.key==='Enter')addWish()" />
+            <button class="subpage-action" style="border-radius:12px;white-space:nowrap;" onclick="addWish()">添加</button>
+          </div>
+          ${wishlist.map(w => `
+            <div class="wish-item ${w.done ? 'done' : ''}" onclick="toggleWish('${w.id}')">
+              <span>${w.done ? '✅' : '⭕'} ${w.text}</span>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+    function addWish() {
+      const v = document.getElementById('wishInput').value.trim();
+      if (!v) return;
+      wishlist.unshift({ id: 'w' + Date.now(), text: v, done: false });
+      renderAll();
+    }
+    function toggleWish(id) { const w = wishlist.find(x => x.id === id); if (w) w.done = !w.done; renderAll(); }
+
+    function renderStatsPage(body) {
+      const total = records.length || 1;
+      body.innerHTML = `
+        <div class="subpage-wrap">
+          <div class="subpage-head"><h2>统计</h2></div>
+          <div class="space-card">
+            <h3>分类分布 <span>共 ${records.length} 条</span></h3>
+            ${categories.map(c => {
+              const cnt = records.filter(r => r.categoryId === c.id).length;
+              const pct = Math.round((cnt / total) * 100);
+              return `<div style="margin-bottom:10px;font-size:12px;"><div style="display:flex;justify-content:space-between;"><span>${c.icon} ${c.name}</span><span>${cnt} 条</span></div><div class="stat-track"><div class="stat-fill" style="width:${pct}%;background:${c.color};"></div></div></div>`;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    let blindPickId = 'r10';
+    function renderBlindboxPage(body) {
+      const r = records.find(x => x.id === blindPickId) || records[0];
+      body.innerHTML = `
+        <div class="subpage-wrap">
+          <div class="subpage-head"><h2>回忆盲盒</h2></div>
+          <div class="space-card" style="text-align:center;padding:18px 16px;">
+            <img src="${r.photo}" style="width:100%;height:270px;object-fit:cover;border-radius:18px;cursor:pointer;" onclick="openDetail('${r.id}')" />
+            <div style="font-size:11.5px;color:var(--accent);font-weight:700;margin-top:12px;">${r.date} · ${r.time}</div>
+            <div style="font-size:17px;font-weight:800;margin:4px 0 14px;">${r.title}</div>
+            <button class="primary-btn dark" onclick="blindPickId=records[Math.floor(Math.random()*records.length)].id;renderAll()">🎁 再拆一个</button>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 9. DOGGY ORB 「小wer」 + DYNAMIC FIRST-LOAD SUGGESTIONS
+    // =========================================================================
+    let werTucked = false;
+    let werPendingPhoto = null, werPendingDate = '', werPendingTime = '';
+    let activeDraftId = null;
+    let werMessages = []; // Empty on first load -> renders dynamic welcome cards!
+
+    function toggleWerTuck(e) {
+      e.stopPropagation();
+      werTucked = !werTucked;
+      document.getElementById('werFab').classList.toggle('tucked', werTucked);
+    }
+
+    function toggleWerPanel(force) {
+      if (werTucked) {
+        werTucked = false;
+        document.getElementById('werFab').classList.remove('tucked');
+        return;
+      }
+      const p = document.getElementById('werPanel');
+      const open = typeof force === 'boolean' ? force : !p.classList.contains('open');
+      p.classList.toggle('open', open);
+      if (open) renderWerChat();
+    }
+
+    function clearWerChat() {
+      werMessages = [];
+      renderWerChat();
+    }
+
+    function buildDynamicSuggestions() {
+      const mealSample = records.find(r => r.categoryId === 'meal') || records[0];
+      const momentSample = records.find(r => r.categoryId === 'moment') || records[records.length - 1];
+      return [
+        { icon: '🔍', label: `翻翻上次做的「${mealSample.title}」`, query: `找一下${mealSample.title.slice(0, 4)}` },
+        { icon: '✨', label: `找找「${momentSample.title}」那张照片`, query: `找一下${momentSample.title.slice(0, 4)}` },
+        { icon: '✍️', label: '帮我记一下今晚刚做的番茄牛腩', query: '帮我记一下今晚做的番茄牛腩，超下饭' }
+      ];
+    }
+
+    async function handleWerFilePick(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      werPendingPhoto = await compressFileToDataUrl(file, 768);
+      if (file.lastModified) {
+        const d = new Date(file.lastModified);
+        const pad = n => String(n).padStart(2, '0');
+        werPendingDate = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+        werPendingTime = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      }
+      document.getElementById('werAttachImg').src = werPendingPhoto;
+      document.getElementById('werAttachInfo').textContent = file.name;
+      document.getElementById('werAttachPreview').classList.add('show');
+      input.value = '';
+    }
+    function clearWerAttach() {
+      werPendingPhoto = null; werPendingDate = ''; werPendingTime = '';
+      document.getElementById('werAttachPreview').classList.remove('show');
+    }
+
+    function renderWerChat() {
+      const box = document.getElementById('werChat');
+      if (werMessages.length === 0) {
+        const suggs = buildDynamicSuggestions();
+        box.innerHTML = `
+          <div class="wer-welcome-box">
+            <div class="wer-welcome-dog">
+              <svg style="width:40px;height:40px;" viewBox="0 0 64 64" fill="none">
+                <ellipse cx="14" cy="31" rx="7" ry="13" transform="rotate(14 14 31)" fill="#C98A5B"/>
+                <ellipse cx="50" cy="31" rx="7" ry="13" transform="rotate(-14 50 31)" fill="#C98A5B"/>
+                <circle cx="32" cy="33" r="19" fill="#F3D6B3"/>
+                <ellipse cx="32" cy="39" rx="9" ry="7" fill="#FFF8EF"/>
+                <circle cx="24.5" cy="31" r="2.7" fill="#2A221E"/>
+                <circle cx="39.5" cy="31" r="2.7" fill="#2A221E"/>
+                <ellipse cx="32" cy="36.2" rx="3.2" ry="2.2" fill="#3A2D28"/>
+                <path d="M29 40.5C30.2 42 31.4 41.5 32 40.2C32.6 41.5 33.8 42 35 40.5" stroke="#3A2D28" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="wer-welcome-title">汪～我是小wer</div>
+            <div class="wer-welcome-sub">发张照片我帮你识图建档，或者试试这样问我：</div>
+            <div class="wer-dyn-suggs">
+              ${suggs.map(s => `
+                <button class="wer-sugg-card" onclick="sendWerMessage('${s.query}')">
+                  <span>${s.icon} ${s.label}</span>
+                  <span class="arr">›</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      box.innerHTML = werMessages.map(m => {
+        if (m.who === 'me') {
+          return `<div class="w-msg me">${m.photo ? `<img class="msg-thumb" src="${m.photo}" />` : ''}${m.text || '（发了一张照片）'}</div>`;
+        }
+        if (m.type === 'draft') {
+          const cat = getCat(m.draft.categoryId);
+          return `
+            <div class="w-msg bot">
+              <div>${m.text}</div>
+              <div class="wer-draft-card">
+                <div class="wer-draft-top">
+                  <div class="wer-draft-photo" onclick="triggerDraftPhoto('${m.id}')">
+                    ${m.draft.photo ? `<img src="${m.draft.photo}" />` : '<span>＋</span><span>补图</span>'}
+                  </div>
+                  <div style="flex:1;min-width:0;">
+                    <div style="font-size:13px;font-weight:700;">${m.draft.title}</div>
+                    <div style="font-size:11px;color:var(--accent);margin-top:2px;">${cat.icon} ${cat.name} · ${m.draft.date} ${m.draft.time}</div>
+                    <div style="font-size:11px;color:var(--ink-2);margin-top:2px;">${m.draft.note}</div>
+                  </div>
+                </div>
+                <button class="primary-btn green" style="padding:7px;font-size:12px;" onclick="commitWerDraft('${m.id}')">${m.saved ? '✓ 已存入画册' : '一键确认存入'}</button>
+              </div>
+            </div>
+          `;
+        }
+        if (m.type === 'hits') {
+          return `
+            <div class="w-msg bot">
+              <div>${m.text}</div>
+              <div style="margin-top:7px;display:grid;gap:6px;">
+                ${m.hits.map(h => `
+                  <div style="display:flex;gap:8px;align-items:center;background:var(--bg);padding:6px;border-radius:11px;cursor:pointer;" onclick="toggleWerPanel(false);openDetail('${h.id}')">
+                    <img src="${h.photo}" style="width:42px;height:42px;border-radius:8px;object-fit:cover;" />
+                    <div style="min-width:0;">
+                      <div style="font-weight:700;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${h.title}</div>
+                      <div style="font-size:10.5px;color:var(--ink-3);">${h.date} ${h.time}</div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        }
+        return `<div class="w-msg bot">${m.text}</div>`;
+      }).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function sendWerMessage(presetText) {
+      const inp = document.getElementById('werInput');
+      const text = (presetText || inp.value).trim();
+      const photo = werPendingPhoto;
+      const pDate = werPendingDate || TODAY_STR;
+      const pTime = werPendingTime || '19:00';
+      if (!text && !photo) return;
+
+      inp.value = '';
+      clearWerAttach();
+      werMessages.push({ id: 'u' + Date.now(), who: 'me', text, photo });
+      const loadingId = 'l' + Date.now();
+      werMessages.push({ id: loadingId, who: 'bot', type: 'text', text: photo ? '小wer 正在看图识别中…' : '小wer 正在翻找回忆…' });
+      renderWerChat();
+
+      const catDesc = categories.map(c => `${c.id}(${c.name})`).join(', ');
+
+      if (photo) {
+        const prompt = `你是情侣日常记录小程序的萌宠助手「小wer」。用户上传了一张照片，附言：「${text || '无'}」。可用分类：${catDesc}。请只输出JSON：{"title":"不超过12字标题","categoryId":"最匹配分类id","note":"一句温柔生活化描述(15-30字)","tags":["#标签1","#标签2"]}`;
+        const res = await callXiaowerAPI([{ role: 'user', content: [{ type: 'image_url', image_url: { url: photo } }, { type: 'text', text: prompt }] }]);
+        werMessages = werMessages.filter(m => m.id !== loadingId);
+        const parsed = res.ok ? extractJson(res.content) : null;
+        const catId = parsed && categories.some(c => c.id === parsed.categoryId) ? parsed.categoryId : categories[0].id;
+        werMessages.push({
+          id: 'd' + Date.now(), who: 'bot', type: 'draft',
+          text: parsed ? '汪！照片看懂啦，帮你填好了建档卡：' : '帮你整理好本地建档卡啦：',
+          saved: false,
+          draft: {
+            title: (parsed && parsed.title) || text || '今日美味',
+            categoryId: catId, date: pDate, time: pTime,
+            note: (parsed && parsed.note) || text || '记录这一刻的小确幸。',
+            tags: (parsed && Array.isArray(parsed.tags)) ? parsed.tags : ['#小wer识图'],
+            photo
+          }
+        });
+        renderWerChat();
+        return;
+      }
+
+      const idxStr = records.map(r => `[${r.id}] ${r.date} ${r.time} (${getCat(r.categoryId).name}) ${r.title} - ${r.note} ${r.tags.join(' ')}`).join('\n');
+      const sysPrompt = `你是双人生活记录助手「小wer」，今天${TODAY_STR}。可用分类：${catDesc}。记录：\n${idxStr}\n严格只输出JSON：查找输出{"intent":"search","reply":"简短温暖回复","hitIds":["r2"]}；新建记录输出{"intent":"log","reply":"简短回复","title":"标题","categoryId":"id","date":"YYYY-MM-DD","time":"HH:MM","note":"描述","tags":["#标签"]}；闲聊输出{"intent":"chat","reply":"回复"}`;
+      const res = await callXiaowerAPI([{ role: 'system', content: sysPrompt }, { role: 'user', content: text }]);
+      werMessages = werMessages.filter(m => m.id !== loadingId);
+      const parsed = res.ok ? extractJson(res.content) : null;
+
+      if (parsed && parsed.intent === 'search') {
+        const hits = (parsed.hitIds || []).map(id => records.find(r => r.id === id)).filter(Boolean);
+        werMessages.push(hits.length
+          ? { id: 'h' + Date.now(), who: 'bot', type: 'hits', text: parsed.reply || '找到这些回忆啦：', hits }
+          : { id: 't' + Date.now(), who: 'bot', type: 'text', text: parsed.reply || '暂时没找到匹配的记录呢～' });
+      } else if (parsed && parsed.intent === 'log') {
+        const catId = categories.some(c => c.id === parsed.categoryId) ? parsed.categoryId : categories[0].id;
+        werMessages.push({
+          id: 'd' + Date.now(), who: 'bot', type: 'draft', text: parsed.reply || '草稿好啦，点左侧可以补照片：', saved: false,
+          draft: { title: parsed.title || '新记录', categoryId: catId, date: parsed.date || TODAY_STR, time: parsed.time || '19:00', note: parsed.note || text, tags: Array.isArray(parsed.tags) ? parsed.tags : ['#小wer快记'], photo: '' }
+        });
+      } else if (parsed && parsed.reply) {
+        werMessages.push({ id: 't' + Date.now(), who: 'bot', type: 'text', text: parsed.reply });
+      } else {
+        // Local fallback
+        if (text.includes('记') || text.includes('做了') || text.includes('吃了')) {
+          const dish = text.replace(/.*(记一下|做了|吃了)/, '').replace(/[，。！!]/g, '').trim() || '家常美味';
+          werMessages.push({
+            id: 'd' + Date.now(), who: 'bot', type: 'draft', text: '草稿已生成，点左侧框可补照片：', saved: false,
+            draft: { title: dish.slice(0, 12), categoryId: 'meal', date: TODAY_STR, time: '19:00', note: text, tags: ['#小wer快记'], photo: '' }
+          });
+        } else {
+          const kw = text.replace(/找一下|翻翻|上次|那张|照片/g, '').trim();
+          const hits = records.filter(r => (r.title + r.note + r.tags.join('')).includes(kw));
+          werMessages.push(hits.length
+            ? { id: 'h' + Date.now(), who: 'bot', type: 'hits', text: `找到 ${hits.length} 条相关回忆：`, hits: hits.slice(0, 3) }
+            : { id: 't' + Date.now(), who: 'bot', type: 'text', text: '没找到相关记录呢，换个词试试～' });
+        }
+      }
+      renderWerChat();
+    }
+
+    function triggerDraftPhoto(msgId) { activeDraftId = msgId; document.getElementById('draftPhotoInput').click(); }
+    async function handleDraftPhotoPick(input) {
+      const file = input.files && input.files[0];
+      if (!file || !activeDraftId) return;
+      const msg = werMessages.find(m => m.id === activeDraftId);
+      if (msg && msg.draft) {
+        msg.draft.photo = await compressFileToDataUrl(file, 768);
+        if (file.lastModified) {
+          const d = new Date(file.lastModified);
+          const pad = n => String(n).padStart(2, '0');
+          msg.draft.date = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+          msg.draft.time = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+        }
+        renderWerChat();
+        showToast('已补图');
+      }
+      input.value = '';
+    }
+    function commitWerDraft(msgId) {
+      const msg = werMessages.find(m => m.id === msgId);
+      if (!msg || !msg.draft || msg.saved) return;
+      const d = msg.draft;
+      records.unshift({
+        id: 'r' + Date.now(), date: d.date, time: d.time, categoryId: d.categoryId,
+        mealType: inferMealType(d.time, d.categoryId), title: d.title, note: d.note,
+        photo: d.photo || 'miniprogram/assets/photos/IMG_9488.jpg', tags: d.tags,
+        author: currentRole, likes: [currentRole], comments: []
+      });
+      msg.saved = true;
+      renderWerChat();
+      renderAll();
+      showToast(`已存入：${d.title}`);
+    }
+
+    // =========================================================================
+    // 10. PUBLISH SHEET (+ BUTTON WITH SILENT 小wer AUTO-FILL)
+    // =========================================================================
+    let pubState = { photo: '', categoryId: 'meal', date: TODAY_STR, time: '19:15', title: '', note: '', tags: ['#家常菜'] };
+    function openPublish() {
+      pubState = { photo: '', categoryId: categories[0].id, date: TODAY_STR, time: '19:15', title: '', note: '', tags: ['#家常菜'] };
+      renderPublishSheet();
+      document.getElementById('pubMask').classList.add('open');
+    }
+    function renderPublishSheet() {
+      document.getElementById('pubSheet').innerHTML = `
+        <div class="sheet-handle"></div>
+        <div class="sheet-head"><h3>记一笔</h3><button class="close-x" onclick="closeSheet('pubMask')">×</button></div>
+        <div class="pub-field">
+          <div style="border:1.5px dashed var(--border);background:var(--surface);border-radius:16px;padding:14px;text-align:center;cursor:pointer;" onclick="document.getElementById('pubFileIn').click()">
+            <input type="file" id="pubFileIn" accept="image/*" style="display:none;" onchange="handlePubFile(this)" />
+            ${pubState.photo
+              ? `<img src="${pubState.photo}" style="width:100%;max-height:175px;object-fit:cover;border-radius:11px;display:block;" />`
+              : `<div style="font-size:26px;">📸</div><div style="font-size:12.5px;color:var(--ink-2);margin-top:3px;">选择照片</div>`}
+          </div>
+          ${pubState.photo ? `<button class="primary-btn green" id="pubAiBtn" style="margin-top:8px;padding:9px;font-size:12.5px;" onclick="pubAutoFillWithWer()">🐶 小wer 一键识图填表</button>` : ''}
+        </div>
+        <div class="pub-field">
+          <div class="chip-select">
+            ${categories.map(c => `<button class="c-opt ${pubState.categoryId === c.id ? 'active' : ''}" onclick="pubState.categoryId='${c.id}';renderPublishSheet()">${c.icon} ${c.name}</button>`).join('')}
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;" class="pub-field">
+          <input type="date" class="pub-input" value="${pubState.date}" onchange="pubState.date=this.value" />
+          <input type="time" class="pub-input" value="${pubState.time}" onchange="pubState.time=this.value" />
+        </div>
+        <div class="pub-field"><input class="pub-input" value="${pubState.title}" oninput="pubState.title=this.value" placeholder="标题" /></div>
+        <div class="pub-field"><input class="pub-input" value="${pubState.note}" oninput="pubState.note=this.value" placeholder="写一句感受…" /></div>
+        <button class="primary-btn" onclick="submitPublish()">存入画册</button>
+      `;
+    }
+    async function handlePubFile(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      pubState.photo = await compressFileToDataUrl(file, 768);
+      if (file.lastModified) {
+        const d = new Date(file.lastModified);
+        const pad = n => String(n).padStart(2, '0');
+        pubState.date = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+        pubState.time = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      }
+      renderPublishSheet();
+    }
+    async function pubAutoFillWithWer() {
+      const btn = document.getElementById('pubAiBtn');
+      btn.textContent = '🐶 小wer 正在识别照片…';
+      const catDesc = categories.map(c => `${c.id}(${c.name})`).join(', ');
+      const res = await callXiaowerAPI([{ role: 'user', content: [{ type: 'image_url', image_url: { url: pubState.photo } }, { type: 'text', text: `请识别照片并只输出JSON：{"title":"不超过12字标题","categoryId":"从 ${catDesc} 选id","note":"25字以内温柔描述","tags":["#标签1","#标签2"]}` }] }]);
+      const parsed = res.ok ? extractJson(res.content) : null;
+      if (parsed) {
+        pubState.title = parsed.title || pubState.title;
+        if (categories.some(c => c.id === parsed.categoryId)) pubState.categoryId = parsed.categoryId;
+        pubState.note = parsed.note || pubState.note;
+        if (Array.isArray(parsed.tags)) pubState.tags = parsed.tags;
+        renderPublishSheet();
+        showToast('✓ 小wer 已填好');
+      } else {
+        renderPublishSheet();
+        showToast('暂未识出，请检查网络');
+      }
+    }
+    function submitPublish() {
+      const mealType = inferMealType(pubState.time, pubState.categoryId);
+      records.unshift({
+        id: 'r' + Date.now(), date: pubState.date, time: pubState.time, categoryId: pubState.categoryId,
+        mealType, title: pubState.title.trim() || `今日${mealType}`,
+        note: pubState.note.trim() || '记录这一刻的美好。',
+        photo: pubState.photo || 'miniprogram/assets/photos/IMG_9488.jpg',
+        tags: pubState.tags, author: currentRole, likes: [currentRole], comments: []
+      });
+      const [y, m] = pubState.date.split('-').map(Number);
+      calYear = y; calMonth = m; selectedCalDate = pubState.date;
+      closeSheet('pubMask');
+      openPage('home');
+      showToast('✓ 已存入');
+    }
+
+    // =========================================================================
+    // 11. MINIMAL COVER & AVATAR SHEETS + CATEGORY MANAGER + IMMERSIVE DETAIL
+    // =========================================================================
+    let pickingAvatarRole = null;
+    function openAvatarSheet(role) {
+      pickingAvatarRole = role;
+      const u = USERS[role];
+      document.getElementById('avatarSheet').innerHTML = `
+        <div class="sheet-handle"></div>
+        <div class="sheet-head"><h3>头像</h3><button class="close-x" onclick="closeSheet('avatarMask')">×</button></div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:14px;padding:6px 0 10px;">
+          <div class="av" style="width:76px;height:76px;font-size:24px;background:${u.bg};border-width:3px;" onclick="document.getElementById('avatarFileInput').click()">
+            ${u.avatar ? `<img src="${u.avatar}" />` : u.short}
+          </div>
+          <input class="pub-input" style="max-width:200px;text-align:center;" value="${u.name}" onchange="USERS['${role}'].name=this.value.trim()||'${u.short}';USERS['${role}'].short=USERS['${role}'].name.slice(0,2);renderAll()" placeholder="昵称" />
+          <button class="primary-btn dark" style="max-width:200px;" onclick="document.getElementById('avatarFileInput').click()">更换照片</button>
+        </div>
+      `;
+      document.getElementById('avatarMask').classList.add('open');
+    }
+    async function handleAvatarFilePick(input) {
+      const file = input.files && input.files[0];
+      if (!file || !pickingAvatarRole) return;
+      USERS[pickingAvatarRole].avatar = await compressFileToDataUrl(file, 256);
+      closeSheet('avatarMask');
+      renderAll();
+      showToast('头像已更新');
+      input.value = '';
+    }
+
+    let coverTab = 'slideshow'; // slideshow | fixed
+    let coverPickCat = 'all';
+    function openCoverSheet() {
+      coverTab = coverConfig.mode;
+      renderCoverSheet();
+      document.getElementById('coverMask').classList.add('open');
+    }
+    function renderCoverSheet() {
+      const photos = records.filter(r => coverPickCat === 'all' || r.categoryId === coverPickCat);
+      document.getElementById('coverSheet').innerHTML = `
+        <div class="sheet-handle"></div>
+        <div class="sheet-head">
+          <h3>封面</h3>
+          <button class="close-x" onclick="closeSheet('coverMask')">×</button>
+        </div>
+
+        <div class="seg-bar" style="margin-bottom:14px;">
+          <button class="seg-btn ${coverTab === 'slideshow' ? 'active' : ''}" onclick="coverTab='slideshow';coverConfig.mode='slideshow';renderCoverSheet();renderAll()">分类轮播</button>
+          <button class="seg-btn ${coverTab === 'fixed' ? 'active' : ''}" onclick="coverTab='fixed';coverConfig.mode='fixed';renderCoverSheet();renderAll()">已有照片</button>
+          <button class="seg-btn" onclick="document.getElementById('coverLocalIn').click()">本地上传</button>
+        </div>
+        <input type="file" id="coverLocalIn" accept="image/*" style="display:none;" onchange="handleLocalCover(this)" />
+
+        ${coverTab === 'slideshow' ? `
+          <div class="chip-select" style="padding:4px 0 8px;">
+            ${categories.map(c => {
+              const on = coverConfig.slideshowCats.includes(c.id);
+              return `<button class="c-opt ${on ? 'active' : ''}" onclick="toggleCoverCat('${c.id}')">${c.icon} ${c.name}</button>`;
+            }).join('')}
+          </div>
+        ` : `
+          <div class="chip-select" style="margin-bottom:10px;">
+            <button class="c-opt ${coverPickCat === 'all' ? 'active' : ''}" onclick="coverPickCat='all';renderCoverSheet()">全部</button>
+            ${categories.map(c => `<button class="c-opt ${coverPickCat === c.id ? 'active' : ''}" onclick="coverPickCat='${c.id}';renderCoverSheet()">${c.icon} ${c.name}</button>`).join('')}
+          </div>
+          <div class="bg-pick-grid">
+            ${photos.map(r => `
+              <div class="bg-pick-item ${coverConfig.fixedPhoto === r.photo ? 'active' : ''}" onclick="coverConfig.mode='fixed';coverConfig.fixedPhoto='${r.photo}';renderCoverSheet();renderAll();showToast('封面已换')">
+                <img src="${r.photo}" />
+                <span class="bg-pick-check">✓</span>
+              </div>
+            `).join('')}
+          </div>
+        `}
+      `;
+    }
+    function toggleCoverCat(id) {
+      const i = coverConfig.slideshowCats.indexOf(id);
+      if (i >= 0) coverConfig.slideshowCats.splice(i, 1);
+      else coverConfig.slideshowCats.push(id);
+      renderCoverSheet();
+      renderAll();
+    }
+    async function handleLocalCover(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      coverConfig.mode = 'fixed';
+      coverConfig.fixedPhoto = await compressFileToDataUrl(file, 960);
+      closeSheet('coverMask');
+      renderAll();
+      showToast('封面已换');
+    }
+
+    // Category Manager
+    function openCatManager() { renderCatManager(); document.getElementById('catMask').classList.add('open'); }
+    function renderCatManager() {
+      document.getElementById('catSheet').innerHTML = `
+        <div class="sheet-handle"></div>
+        <div class="sheet-head"><h3>分类管理</h3><button class="close-x" onclick="closeSheet('catMask')">×</button></div>
+        <div style="display:grid;gap:7px;margin-bottom:12px;">
+          ${categories.map(c => `
+            <div style="display:flex;align-items:center;justify-content:space-between;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:9px 12px;font-size:13px;">
+              <span>${c.icon} <strong>${c.name}</strong></span>
+              <button style="border:none;background:none;color:#C75D4B;font-size:12px;cursor:pointer;" onclick="removeCategory('${c.id}')">删除</button>
+            </div>
+          `).join('')}
+        </div>
+        <div style="display:grid;grid-template-columns:62px 1fr;gap:8px;" class="pub-field">
+          <input id="newCatIco" class="pub-input" value="✈️" style="text-align:center;" />
+          <input id="newCatName" class="pub-input" placeholder="新分类名（如：旅行、猫猫）" />
+        </div>
+        <button class="primary-btn" onclick="addCategory()">＋ 添加</button>
+      `;
+    }
+    function addCategory() {
+      const ico = document.getElementById('newCatIco').value.trim() || '📌';
+      const name = document.getElementById('newCatName').value.trim();
+      if (!name) return;
+      const palette = ['#D46B58', '#5E846C', '#C28F47', '#4E7FA8', '#9D6B9E'];
+      categories.push({ id: 'cat_' + Date.now(), name, icon: ico, color: palette[categories.length % palette.length] });
+      renderCatManager(); renderAll();
+    }
+    function removeCategory(id) {
+      if (categories.length <= 1) return showToast('至少保留 1 个分类');
+      categories = categories.filter(c => c.id !== id);
+      selectedCats = selectedCats.filter(x => x !== id);
+      renderCatManager(); renderAll();
+    }
+
+    // Beautified Photo-First Immersive Detail Sheet!
+    function openDetail(id) {
+      const r = records.find(x => x.id === id);
+      if (!r) return;
+      const u = USERS[r.author];
+      const cat = getCat(r.categoryId);
+      const f = formatDateMeta(r.date);
+      const liked = r.likes.includes(currentRole);
+
+      document.getElementById('detailSheet').innerHTML = `
+        <div class="detail-hero-box">
+          <img src="${r.photo}" alt="${r.title}" />
+          <div class="detail-hero-top">
+            <span class="detail-glass-chip">${cat.icon} ${r.mealType}</span>
+            <button class="detail-close-btn" onclick="closeSheet('detailMask')">×</button>
+          </div>
+          <div class="detail-hero-bottom">
+            <span>${u.name} 记录</span>
+            <span>${r.date} ${f.week} · ${r.time}</span>
+          </div>
+        </div>
+
+        <div class="detail-content">
+          <div class="detail-title-row">
+            <div class="detail-title">${r.title}</div>
+            <button class="detail-heart-btn ${liked ? 'liked' : ''}" onclick="toggleLike('${r.id}')">
+              <span>${liked ? '♥' : '♡'}</span><span>${r.likes.length}</span>
+            </button>
+          </div>
+
+          <div class="detail-note">${r.note}</div>
+
+          <div class="detail-tags-plain">
+            ${r.tags.map(t => `<span>${t}</span>`).join('')}
+          </div>
+
+          <div class="detail-divider"></div>
+
+          <div class="detail-comments-list">
+            ${r.comments.length ? r.comments.map(c => {
+              const cu = USERS[c.author];
+              return `
+                <div class="dc-item">
+                  <div class="dc-av" style="background:${cu.bg};">${cu.avatar ? `<img src="${cu.avatar}" />` : cu.short}</div>
+                  <div class="dc-bubble"><strong>${cu.name}</strong>${c.text}</div>
+                </div>
+              `;
+            }).join('') : '<div style="font-size:12px;color:var(--ink-3);padding:2px 0;">写一句悄悄话留给这一刻…</div>'}
+          </div>
+
+          <div class="detail-input-pill">
+            <input id="detailCmIn" placeholder="以「${USERS[currentRole].name}」留一句…" onkeydown="if(event.key==='Enter')submitDetailCm('${r.id}')" />
+            <button class="detail-quick-emoji" onclick="addComment('${r.id}','下次还想这样 🤤')" title="快捷回复">🤤</button>
+            <button class="detail-quick-emoji" onclick="addComment('${r.id}','超喜欢这一刻 ♥')" title="快捷回复">♥</button>
+            <button class="wer-send" style="width:30px;height:30px;font-size:14px;" onclick="submitDetailCm('${r.id}')">↑</button>
+          </div>
+        </div>
+      `;
+      document.getElementById('detailMask').classList.add('open');
+    }
+
+    function toggleLike(id) {
+      const r = records.find(x => x.id === id);
+      if (!r) return;
+      const i = r.likes.indexOf(currentRole);
+      if (i >= 0) r.likes.splice(i, 1);
+      else r.likes.push(currentRole);
+      openDetail(id);
+      renderAll();
+    }
+    function addComment(id, text) {
+      const r = records.find(x => x.id === id);
+      if (!r) return;
+      r.comments.push({ author: currentRole, text });
+      openDetail(id);
+      renderAll();
+    }
+    function submitDetailCm(id) {
+      const v = document.getElementById('detailCmIn').value.trim();
+      if (v) addComment(id, v);
+    }
+
+    function closeSheet(id) { document.getElementById(id).classList.remove('open'); }
+    function closeMask(e, id) { if (e.target.id === id) closeSheet(id); }
+
+    // Init
+    renderAll();
+  </script>
+</body>
+</html>

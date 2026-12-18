@@ -1,0 +1,9 @@
+{
+  "name": "spaceApi",
+  "version": "1.0.0",
+  "description": "双人/单人多租户空间与回忆云同步接口",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

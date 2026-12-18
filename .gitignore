@@ -1,0 +1,21 @@
+# 本地云快照与调试输出
+.local/
+
+# 依赖目录
+node_modules/
+miniprogram/cloudfunctions/*/node_modules/
+
+# 微信开发者工具本地私有配置
+miniprogram/project.private.config.json
+
+# 个人原始照片/视频素材（体积较大且含个人隐私）
+前置材料/初始/
+
+# 环境变量与密钥
+.env
+.env.*
+
+# 系统与日志杂项
+.DS_Store
+Thumbs.db
+*.log
