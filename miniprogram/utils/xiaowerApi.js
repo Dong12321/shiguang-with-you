@@ -3,7 +3,7 @@ const { createRouter } = require('./modelRouter');
 
 const DASHSCOPE_CONFIG = {
   endpoint: 'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions',
-  apiKey: '' // 请勿在前端硬编码 API Key，默认通过云函数 xiaowerAi 的环境变量 DASHSCOPE_API_KEY 调用
+  apiKey: ''
 };
 
 const route = createRouter((data, timeout) => new Promise((resolve, reject) => {
