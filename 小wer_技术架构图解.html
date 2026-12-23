@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="早餐、窗边的小猫、傍晚的海。中间一张没认出来，小wer 还记得这张照片的附言和时间。点第二张照片上的重试按钮，另外两张保持原样。">
+<title>小wer · 技术架构图解</title>
+<style>
+:root{--ink:#18263e;--sub:#50617b;--muted:#586984;--blue:#ad3858;--pale:#fff0f4;--teal:#087663;--sage:#e5f5ef;--gold:#ffc849;--paper:#fafbf9;--line:#d8dfe9;--mono:Consolas,monospace;--shadow:0 7px 20px #1e3b610a}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:96px}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.8 "Microsoft YaHei","PingFang SC",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,a,input,select{font:inherit}input{accent-color:var(--blue)}button,select{cursor:pointer;color:inherit}button{background:none;border:0;padding:0}a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #ee9328;outline-offset:4px}
+h1,h2,h3,h4,p,figure,blockquote{margin:0}p{color:var(--sub)}h1,h2,h3,h4{line-height:1.4}b,strong{font-weight:700}code,.mono{font: .91em/1.55 var(--mono);overflow-wrap:anywhere}code{background:#edf1f7;border-radius:4px;color:#29436b;padding:2px 5px}.wrap{max-width:1170px;width:90%;margin:auto}.icon{display:inline-block;width:20px;height:20px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle;flex:none}.between,.flex{display:flex;align-items:center;gap:12px}.between{justify-content:space-between}.start{align-items:flex-start}small,.small{font-size:13px;color:var(--muted)}
+header{background:#fafbf9;position:sticky;top:0;z-index:8;border-bottom:1px solid #e4e8ee}
+header .wrap{height:72px}.logo{display:flex;align-items:center;gap:10px;color:var(--ink);font:bold 23px/1.1 Arial,sans-serif;letter-spacing:-.9px;white-space:nowrap}.logo span{border-left:1px solid #c9d1de;padding-left:14px;margin-left:4px;font:600 15px/1.25 "Microsoft YaHei",sans-serif;letter-spacing:0}.logo:hover,nav a:hover{text-decoration:none}
+nav{display:flex;align-items:stretch;gap:30px;height:100%}nav a{display:flex;align-items:center;position:relative;color:var(--sub);font-size:14px;white-space:nowrap}nav a:hover,nav a.on{color:var(--blue)}nav a.on:after{content:"";height:3px;background:var(--blue);position:absolute;bottom:0;left:0;right:0;border-radius:2px}
+.print{padding:6px 13px;border:1px solid #cdd5e1;border-radius:8px;background:white;font-size:14px;white-space:nowrap}.print .icon{width:17px;margin-right:6px}.print:hover,.light:hover{color:var(--blue);border-color:var(--blue)}
+.hero{display:grid;grid-template-columns:1.12fr 1fr;gap:2%;align-items:center;padding:46px 0 42px}
+.kicker{display:flex;gap:9px;align-items:center;font-size:13px;letter-spacing:1.6px;color:var(--blue);font-weight:700;margin-bottom:13px}.kicker:before{content:"";width:24px;height:3px;background:currentColor;border-radius:1px}
+h1{font-size:clamp(36px,3.65vw,53px);line-height:1.32;letter-spacing:-1.9px}h1 em{font-style:normal;color:var(--blue);white-space:nowrap;position:relative;z-index:1}h1 em:after{content:"";position:absolute;bottom:6%;height:19%;background:#ffe49a;left:2px;right:2px;z-index:-1;transform:rotate(-1.5deg)}.intro{margin-top:17px;max-width:520px;line-height:1.9;font-size:17px}
+.go{margin-top:22px;display:inline-flex;gap:12px;align-items:center;color:var(--blue);font-size:15px;font-weight:700}.go .icon{border:1px solid #c8d5ff;width:28px;height:28px;border-radius:50%;padding:4px;background:white}
+.scene{position:relative;isolation:isolate;min-height:294px;padding:14px 4% 8px;background-image:radial-gradient(#c5d0e6 1px,transparent 1.2px);background-size:16px 16px}
+.scene:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse,transparent 57%,var(--paper) 92%)}
+
+
+
+
+
+section{padding:55px 0 57px;border-top:1px solid var(--line)}#map{padding-top:34px}.num{font:700 14px/1 var(--mono);color:var(--blue);padding:8px;background:#e9efff;border-radius:8px;letter-spacing:0}
+h2{font-size:clamp(23px,2.15vw,30px);letter-spacing:-.6px;display:flex;align-items:center;gap:12px}
+.sectionHead{margin-bottom:23px}.sectionHead p{margin-top:9px;font-size:15px}.seg{display:flex;flex:none;background:#e9edf3;border:1px solid #e1e6ed;padding:4px;border-radius:11px;gap:3px}.seg button{display:inline-flex;align-items:center;justify-content:center;gap:7px;color:#505e76;font-size:14px;padding:7px 16px;line-height:1.55;font-weight:600;border-radius:8px;white-space:nowrap}.seg button:hover{color:var(--blue)}.seg button[aria-pressed=true]{color:var(--blue);background:white;box-shadow:0 1px 5px #223f6720}.seg .icon{width:17px}
+.panel{border:1px solid var(--line);border-radius:19px;background:white;box-shadow:var(--shadow);overflow:hidden;min-width:0}
+#route{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:36px;background-image:radial-gradient(#d6deeb 1px,transparent 1px);background-size:16px 16px;background-color:#f6f9fd;padding:30px 34px;border-bottom:1px solid var(--line)}
+.node{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:white;border:1.5px solid #ccd6e5;min-height:152px;border-radius:13px;box-shadow:0 3px 0 #e9eff7;transition:background .16s,border-color .16s}
+.node .icon{width:34px;height:34px;stroke-width:1.55;color:#436087;margin:4px 0 7px}.node strong{font-size:17px}.node .seq{position:absolute;left:13px;top:10px;font:600 12px var(--mono);color:#70849f}.node[aria-pressed=true],.node:hover{border-color:var(--blue);background:#f0f5ff}.node[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--blue),0 3px 0 #d7e2ff;color:#173fba}.node[aria-pressed=true] .icon,.node[aria-pressed=true] .seq{color:var(--blue)}.node:not(:last-child):after{content:"";position:absolute;left:calc(100% + 5px);width:28px;height:12px;background:#8096b7;clip-path:polygon(0 42%,72% 42%,72% 0,100% 50%,72% 100%,72% 58%,0 58%)}
+.readout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(225px,1fr);gap:28px;padding:25px 34px 26px;align-items:center}.readout h3{font-size:20px}.readout p{margin:9px 0 8px;font-size:15px}.src{font:13px/1.45 var(--mono);overflow-wrap:anywhere}.src .icon{width:14px;height:14px;margin-left:3px}
+.io{border-left:1px solid var(--line);padding-left:26px}.io>div{display:flex;align-items:baseline;gap:12px;font-size:14px}.io>div+div{margin-top:10px}.io span{flex:none;color:var(--blue);font-size:12px;background:var(--pale);padding:2px 10px;border-radius:6px}.io>div+div span{color:var(--teal);background:var(--sage)}
+.note{display:flex;gap:9px;align-items:flex-start;font-size:14px;line-height:1.8;color:#52617c;margin-top:17px}.note .icon{color:var(--blue);margin-top:3px;width:18px;height:18px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0}.pad{padding:30px 32px;min-width:0}.two>.pad+.pad{border-left:1px solid var(--line)}.mist{background:#f4f7fc}.tag{font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px;color:var(--blue);margin-bottom:12px}.tag .icon{width:18px}.q{font-size:23px;letter-spacing:-.3px;margin:10px 0 16px}.choice{display:flex;gap:7px;flex-wrap:wrap;margin:15px 0 22px}.choice button{padding:5px 13px;font-size:14px;border:1px solid #c7d1de;border-radius:8px;background:white}.choice button[aria-pressed=true]{color:white;background:var(--blue);border-color:var(--blue)}.choice button:hover{border-color:var(--blue)}
+.answer{border-left:3px solid #149278;background:var(--sage);padding:15px 19px;border-radius:0 8px 8px 0;margin-top:17px}.answer b{font-size:18px;color:#086451}.answer p{font-size:14px;margin-top:6px;color:#255d56}.ticket{border:1px solid #d6deeb;background:white;padding:21px;border-radius:12px}.ticket h4{margin:4px 0 14px;font-size:17px}.statement{display:block;padding:6px 12px;border-radius:5px;border-left:3px solid transparent;color:var(--sub);font-size:15px}.statement.matched{background:#fff0bd;color:#593f04;border-color:#edaa21;font-weight:bold}.ticket footer{margin-top:14px;border-top:1px dashed #dbe2ed;padding-top:12px}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}td,th{padding:10px 7px;border-bottom:1px solid var(--line);text-align:left}td:last-child,th:last-child{text-align:right}td:last-child{font:15px var(--mono)}
+details{border-top:1px solid var(--line)}summary{list-style:none;cursor:pointer;display:flex;gap:20px;justify-content:space-between;align-items:center;font-size:16px;color:var(--ink);font-weight:600;padding:18px 28px}summary::-webkit-details-marker{display:none}summary:after{content:"+";color:var(--blue);font:23px var(--mono)}details[open] summary:after{content:"−"}summary:hover{color:var(--blue)}details>div{padding:0 28px 22px}details p{margin:5px 0 12px;font-size:15px}details p:last-child{margin-bottom:0}
+.chips{display:grid;gap:16px;grid-template-columns:repeat(3,1fr);margin-bottom:20px}.chips>div{padding:22px 23px 20px}.chips h3{font-size:17px;margin-bottom:8px}.chips .icon{color:var(--blue);margin-right:8px;width:22px;height:22px}.chips p{font-size:14px}.chips .mono{color:var(--blue);font-size:14px}.short{font-size:15px}
+
+
+.window{font-size:16px;color:#2245b2;margin:16px 0 0;padding:11px 14px;background:var(--pale);border-radius:7px}.filekey{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:11px 0}.filekey code{font-size:14px;border:1px solid #d4dfec;overflow-wrap:anywhere}
+
+
+.caution{background:#fff6dd;border:1px solid #ebd59e;border-radius:12px;padding:20px 25px;margin-top:18px}.caution h3{font-size:17px;color:#754b05;margin-bottom:8px}.caution .icon{margin-right:8px}.caution p{font-size:15px;color:#695323}
+.end{padding:23px 0 32px;border-top:1px solid var(--line);font-size:13px;color:var(--sub)}.end .flex{flex-wrap:wrap;gap:19px}.end a{white-space:nowrap}.end .icon{height:15px;width:15px;margin-left:3px}
+.printLane{display:none}
+@media(max-width:1040px){.wrap{width:93%}nav{gap:17px}.sheet{width:90%;padding:18px 22px 31px;margin-left:2%}.bubble{width:91%}.detailArrow{left:-4%;width:15%}#route{padding:25px 20px;gap:26px}.node:not(:last-child):after{width:20px;left:calc(100% + 4px)}.node small{font-size:12px}.node strong{font-size:16px}.pad{padding:25px 23px}.intro{font-size:16px}.hero{gap:20px}.track button{font-size:11px}}
+@media(max-width:820px){html{scroll-padding-top:101px}.wrap{width:91%}header .wrap{height:auto;flex-wrap:wrap;gap:0;padding-top:12px}nav{order:3;width:100%;height:44px;gap:8px;justify-content:space-between;margin-top:3px}nav a{font-size:14px}.print{padding:4px 10px}.logo{font-size:21px}.logo span{font-size:14px}.hero{grid-template-columns:1fr;padding:35px 0 27px;gap:14px}.scene{width:min(100%,480px);margin:auto;padding-top:23px;min-height:265px}.detailArrow{left:-2%}.intro{max-width:680px;margin-top:12px}.go{margin-top:14px}h1{font-size:clamp(29px,7vw,42px);letter-spacing:-1px}
+.sectionHead.between{align-items:flex-start;flex-direction:column;gap:14px}.sectionHead{margin-bottom:18px}.sectionHead p{margin-top:9px}.seg button{padding:7px 13px}.pad,.readout{padding:22px}.readout,.two,.roles,.chunkbox{grid-template-columns:1fr}.readout{gap:16px}.io{padding:16px 0 0;border-left:0;border-top:1px solid var(--line)}.two>.pad+.pad,.board+.pad,.roles>.pad+.pad{border:0;border-top:1px solid var(--line)}.board{border:0}.chips{grid-template-columns:1fr;gap:10px}.chips>div{padding:16px 20px}.end{flex-direction:column;align-items:flex-start}.track button{font-size:13px}.hero .kicker{margin-bottom:10px}.node{min-height:125px}.node small{display:none}.node .seq{font-size:11px;left:9px;top:7px}.node .icon{width:27px;height:27px;margin:6px 0}.node strong{font-size:14px}#route{gap:19px;padding:18px 14px}.node:not(:last-child):after{width:14px;left:calc(100% + 4px)}section{padding:36px 0}.sectionHead p{font-size:14px}summary{padding:15px 21px}details>div{padding:0 21px 19px}.q{font-size:21px}.ticket{padding:17px}.caution{padding:18px 20px}.level{grid-template-columns:74px 1fr 54px}.total strong{font-size:38px}}
+@media(max-width:600px){#route{grid-template-columns:1fr;gap:13px;padding:15px}.node{min-height:53px;display:grid;grid-template-columns:21px 25px 1fr auto;align-items:center;gap:9px;text-align:left;padding:0 13px;border-radius:8px}.node strong{font-size:15px}.node .seq{position:static;font-size:12px}.node small{display:block;font-size:12px}.node .icon{width:22px;height:22px}.node:not(:last-child):after{left:calc(50% - 5px);top:calc(100% + 2px);width:10px;height:10px;transform:rotate(90deg)}.scene{min-height:240px}.sheet{padding:14px 15px 26px}.sheet h3{font-size:16px}.sheet p{font-size:13px;padding-right:5px}.bubble b{font-size:15px}.bubble{padding:13px 14px}.lens{width:18%;right:-3%;top:36%}.intro{font-size:15px}.hero{padding-top:29px}.logo span{padding-left:9px;font-size:13px}.logo{gap:6px}.logo svg{width:28px}.print{font-size:13px}h2{gap:9px}.num{font-size:12px;padding:7px}.pad,.readout{padding:18px}.ticket{padding:15px}.statement{font-size:14px;padding:7px 8px}.choice button{padding:5px 11px}.track button{font-size:11px}.level{font-size:13px}.io>div{font-size:13px;gap:8px}.readout h3{font-size:18px}td:last-child{font-size:13px}th,td{padding:9px 4px}.q{font-size:20px}.small,small{font-size:12px}.chips p{font-size:14px}.sectionHead .seg{width:100%}.sectionHead .seg button{flex:1}}
+@media(max-width:360px){.node{gap:6px;padding:0 8px}.node small{font-size:11px}.logo span{display:none}.track button{font-size:10px}.choice button{padding:4px 8px}nav a{font-size:13px}.level{grid-template-columns:65px 1fr 48px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+@media print{@page{margin:13mm 14mm;size:A4}*{print-color-adjust:exact;-webkit-print-color-adjust:exact;box-shadow:none!important}body{font-size:10pt;background:white}.wrap{width:100%}header{position:static}header .wrap{height:44px}nav,.print,.go,.seg,.choice,.end,#route,.readout,.scene,.nosheet{display:none!important}.printLane{display:block;padding:12px 20px}.printLane h3{margin:10px 0 6px}.printLane p{font-size:10pt;margin-bottom:6px}.hero{display:block;padding:20px 0}.intro{font-size:11pt;max-width:none}h1{font-size:25px}h1 br{display:none}section,#map{padding:22px 0}.sectionHead{margin-bottom:15px}h2{font-size:20px}.panel{overflow:visible}.two,.roles,.chunkbox{display:block}.pad{padding:15px}.chips{gap:8px}.chips>div{padding:12px}.two>.pad+.pad{border:0}.pad,details,.chips,.caution,.printLane p,figure{break-inside:avoid}h2,h3,.sectionHead{break-after:avoid}.board{border-right:none}details>div{display:block!important}summary{padding:10px 20px}details>div{padding:0 20px 12px}summary:after{display:none}.track{height:29px}.ticket{padding:12px}.answer{margin-top:10px}.small,.short,.note,details p,.caution p,.intro,.statement,.sectionHead p{font-size:10pt}.q,.chunkbox h3,.roles h3{font-size:16px}.end{display:none}}
+.layers{margin-top:22px;border:1px solid var(--line);background:#fff;border-radius:15px}
+.layers summary{padding:18px 26px}.layers summary .icon{color:var(--blue);margin-right:9px}
+.blueprint{display:grid;grid-template-columns:.9fr 56px 2.1fr;align-items:center;gap:6px;padding:0 26px 22px}
+.component,.engine{padding:15px 17px;border:1px solid #d0ddec;border-radius:11px;background:#f6f9fd;min-width:0}
+.component b{display:block;font-size:15px}.component .icon{color:var(--blue);width:18px;margin-right:6px}
+.component p{font-size:14px;margin:6px 0;line-height:1.72}.component small{font:12px/1.6 var(--mono);color:#2d5383;display:block;overflow-wrap:anywhere}
+.connector{text-align:center;color:#57739d;font-size:12px;line-height:1.5}.connector span{display:block;font:24px/1.1 Arial,sans-serif}
+.engine{background:#f1f6ff;border-color:#cddaf6;padding:17px}
+.backend{margin:0 auto 13px;line-height:1.75;font-size:14px;color:#3b5378}
+.backend b{color:#1d409f;display:block;font-size:16px}
+.services{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.services .component{background:white;padding:12px 14px}
+.layerCaption{font-size:14px;padding:0 26px 19px;line-height:1.8}
+@media(max-width:960px){.blueprint{grid-template-columns:1fr;padding:0 18px 18px}.connector{display:flex;flex-direction:row;align-items:center;gap:12px;justify-content:center}.connector span{transform:rotate(90deg)}}
+@media(max-width:620px){.services{grid-template-columns:1fr}.layers summary{padding:16px 19px}.engine{padding:14px}.layerCaption{padding:0 18px 16px}}
+@media print{.blueprint{display:block}.connector{display:none}.component{padding:7px}.layers .component,.layers .backend{break-inside:avoid}.layers{break-inside:auto}.services{display:flex}.services>div{flex:1}.layerCaption{font-size:10pt}}
+
+:root{--blue:#ad3858;--pale:#fff0f4;--mark:#ffdb94}body{background:#fbfcfb}
+.hero{padding:38px 0 36px;gap:4%}h1{font-size:clamp(36px,3.5vw,50px);line-height:1.38;letter-spacing:-1.45px}h1 em:after{background:var(--mark);bottom:3%}
+.logo{letter-spacing:0;font:700 23px/1.2 "Microsoft YaHei",sans-serif}.brand{display:grid;place-items:center;background:var(--blue);color:white;width:34px;height:34px;border-radius:10px;transform:rotate(-5deg)}.brand .icon{width:24px;height:24px}.scene{display:grid;align-items:center;justify-items:center;background-color:var(--paper);border-radius:30px;min-height:0;padding:0;isolation:auto}.scene:before{z-index:0}.art{width:100%;position:relative;display:block;max-width:500px}.art text,.poster text{font-family:"Microsoft YaHei","PingFang SC",sans-serif;letter-spacing:0}
+.node[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--blue),0 3px 0 var(--pale);color:var(--blue)}
+.node:hover,.node[aria-pressed=true]{background:var(--pale)}.num,.io span,.window{background:var(--pale);color:var(--blue)}.go .icon{border-color:currentColor}
+.readout{min-height:187px}.src{display:inline-block;line-height:1.65;color:var(--muted);font-size:12.5px}.src b{color:var(--blue);font-weight:600}
+.engine{background:var(--pale);border-color:var(--line)}.backend b{color:var(--blue)}.component p{font-size:14px}.component small{font-size:12px}.blueprint{grid-template-columns:.86fr 66px 2.14fr}
+.pad h3{font-size:21px;margin:6px 0 14px}.pad p{font-size:15px}.pad .small{font-size:13px}.answer{margin:15px 0 0}.answer.wait{background:#fff6df;border-color:#e4a52c}.answer.wait b,.answer.wait p{color:#835312}.answer b{font-size:16px}.answer p{font-size:14px}.tag{font-size:14px}.mist{background:#f5f7f9}
+.primary,.secondary,.mini{padding:9px 17px;border-radius:9px;font:600 14px/1.5 "Microsoft YaHei",sans-serif;background:var(--blue);color:white;border:1px solid var(--blue)}
+button:hover:not([disabled]){filter:brightness(.96)}button:disabled{cursor:default;opacity:.55}.secondary,.mini{border:1px solid #cbd5df;color:var(--ink);background:white}.mini{padding:5px 11px;font-size:13px}.buttons{display:flex;gap:9px;flex-wrap:wrap;margin:19px 0 0}
+.data{display:grid;gap:9px;margin:14px 0}.datum{display:flex;align-items:baseline;gap:18px;justify-content:space-between;border-bottom:1px solid #dfe5ec;padding:7px 0 10px;font-size:15px}.datum:last-child{border:0;padding-bottom:4px}.datum span{color:var(--sub);flex:none}.datum b{text-align:right}.datum b.hot,.hot{color:var(--blue)}.pill{display:inline-flex;align-items:center;gap:5px;border-radius:7px;background:var(--pale);color:var(--blue);padding:3px 10px;font-size:13px;font-weight:600}.pill.ok{background:#e5f5ec;color:#096048}.pill.wait{color:#925210;background:#fff0ca}
+.scenes{display:grid;gap:10px;margin-top:17px}.sample{display:flex;align-items:center;border:1px solid var(--line);border-radius:12px;gap:13px;padding:12px 15px;text-align:left;background:white}.sample[aria-pressed="true"]{border-color:var(--blue);background:var(--pale);box-shadow:inset 0 0 0 .5px var(--blue)}.sample i{font:600 14px var(--mono);color:var(--blue);display:grid;place-items:center;border-radius:50%;background:white;border:1px solid var(--line);min-width:31px;height:31px}.sample b,.sample small{display:block}.sample b{font-size:15px}.sample small{font-size:13px;margin-top:3px}
+.bottom{font-size:14px;color:var(--muted);padding:15px 24px;background:#fafbfc;border-top:1px solid var(--line)}.bottom code{font-size:13px}.topic{margin-bottom:15px;font-weight:bold;font-size:17px}.notice{margin-top:12px;font-size:14px}.overview{padding:0 0 8px}.metric{font-size:30px;line-height:1.25;font-weight:bold;color:var(--blue);margin:8px 0 15px}.metric small{font-size:14px;font-weight:400}.demoTag{font-size:12px;color:var(--muted);letter-spacing:.5px;margin-top:8px}.ticket small{display:block}.chips .panel{box-shadow:none;border-radius:13px}.chips .panel h3{font-size:18px}.chips .panel p{font-size:15px}.inside details:first-child{border-top:0}.inside details>div{padding-left:28px}.end .flex{gap:13px}.end span{max-width:65%}.end{line-height:1.6}.end .icon{transform:rotate(180deg)}
+.progressTrack{height:13px;border-radius:20px;background:#ebeff5;margin:13px 0 16px;overflow:hidden}.progressTrack i{height:100%;display:block;background:var(--blue);border-radius:20px}
+.photos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0 12px}.photo{padding:6px;border:1px solid var(--line);background:white;border-radius:11px;text-align:center}.photo svg{width:100%;display:block;border-radius:7px}.photo b{font-size:14px;display:block;padding:4px 0 1px}.photo .pill{font-size:12px;padding:2px 5px}.photo.focus{border:2px solid var(--blue);padding:5px}.photo small{font:12px var(--mono);margin-top:5px;display:block}
+.poster{width:100%;max-height:235px;display:block}.furniture{width:80px;flex:none}.rankRow{display:flex;align-items:center;gap:14px;padding:14px 10px;border-bottom:1px solid var(--line)}.rankRow:first-child{border:1px solid var(--blue);background:var(--pale);border-radius:10px}.rankRow:last-child{border-bottom:0}.rankRow b{font-size:15px}.rankRow small{display:block}.rankRow strong{margin-left:auto;font:700 21px var(--mono);color:var(--blue)}.calcLine{display:block;font:15px/1.7 var(--mono);margin:7px 0;color:var(--ink);background:#fff;padding:8px 10px;border:1px solid var(--line);border-radius:7px}.amountTag{display:inline-block;margin:0 7px 5px 0;padding:2px 9px;background:#edf2f6;font-size:13px;border-radius:6px}
+@media(max-width:1040px){.hero{gap:2%}.blueprint{grid-template-columns:.9fr 51px 2.1fr}.pad{padding:24px}.furniture{width:68px}.rankRow{gap:9px}.rankRow strong{font-size:17px}.readout{min-height:200px}}
+@media(max-width:960px){.blueprint{grid-template-columns:1fr}.services{grid-template-columns:repeat(3,minmax(0,1fr))}.sample b{font-size:14px}}
+@media(max-width:820px){.hero{gap:12px;padding:31px 0 23px}.scene{width:min(100%,460px)}.intro{font-size:16px}h1{font-size:clamp(29px,7.2vw,42px)}.logo{font-size:20px}.pad{padding:21px}.end span{max-width:none}.readout{min-height:0}.demoTag{font-size:12px}.sectionHead{margin-bottom:17px}.seg{max-width:100%}.photos{gap:16px}.photo{padding:8px}.photo.focus{padding:7px}.furniture{width:85px}.rankRow strong{font-size:20px}.rankRow{gap:16px}.chips .panel p{font-size:14px}}
+@media(max-width:620px){.services{grid-template-columns:1fr}.hero{padding-top:24px}.scene{max-width:400px}.pad{padding:18px}.brand{height:29px;width:29px}.pad h3{font-size:19px}.primary,.secondary{padding:9px 12px}.bottom{padding:13px 17px;font-size:13px}.photos{gap:6px}.photo{padding:4px}.photo.focus{padding:3px}.photo .pill{font-size:11px}.photo small{font-size:11px}.photo b{font-size:13px}.sample{padding:10px;gap:8px}.furniture{width:52px}.rankRow{gap:8px;padding:10px 5px}.rankRow b{font-size:13px}.rankRow strong{font-size:16px}.rankRow small{font-size:12px}.datum{gap:10px;font-size:14px}.ticket h3{font-size:17px}.inside details>div{padding-left:20px}.end .flex{gap:9px}.note{font-size:13px}.src{font-size:12px}.calcLine{font-size:13px}.intro{font-size:15px}.caution p{font-size:14px}.seg button{font-size:13px}.node small{font-size:12px}.sectionHead h2{font-size:22px}.seg .icon{display:none}}
+@media(max-width:370px){nav a{font-size:12px}.node small{font-size:11px}.pad{padding:15px}.photo b{font-size:12px}.photos{gap:4px}.rankRow .furniture{width:43px}.rankRow strong{font-size:15px}h1{font-size:27px}.sectionHead h2{font-size:20px}.sample b{font-size:14px}.src{font-size:11.5px}}
+@media print{.hero{display:block;padding:12px 0}.hero h1{font-size:24px}.intro{font-size:11pt}.art,.buttons,.demoTag,.reset,.end,#printBtn{display:none}.sample{padding:5px 10px}.scenes{gap:4px}.sample[aria-pressed=false]{display:none}.services{display:flex}.blueprint{display:block}.chips>div,.pad{padding:11px}.printLane p,.pad p,.chips .panel p,.component p,.bottom,.inside p{font-size:10pt}.photos{max-width:420px}.inside details{break-inside:avoid}.sectionHead h2{font-size:18pt}h1 em{color:#15283a}section{padding:16px 0}.poster{max-height:150px}.layers{break-inside:avoid}.readout,.seg,.print{display:none}.board{background:white}}
+/* A4 */
+@media print{
+ #map{padding-bottom:0}.layers{break-before:page;margin-top:0}.layers summary{padding:10px 18px}
+ #demo .two{display:grid;grid-template-columns:1fr 1fr;break-inside:avoid}
+ #demo .pad{padding:11px 14px}#demo .two>.pad+.pad{border-left:1px solid var(--line);border-top:0}
+ .tag{margin-bottom:6px}.data{margin:8px 0;gap:4px}.datum,.datum:last-child{font-size:10pt;padding:5px 0}
+ .bottom,.answer{font-size:10pt;padding:9px 14px;line-height:1.6}.bottom{break-inside:avoid}.answer p,.pad .small{line-height:1.6}
+ .pad h3,.pad .q,.answer b{font-size:12pt;margin:6px 0}.photos{gap:6px}.photo{padding:4px}.photo.focus{padding:3px}
+ .photo small,.photo b,.photo .pill{font-size:9pt}.scenes{margin-top:8px}.sample b,.sample small{font-size:10pt}
+ .sectionHead{margin-bottom:11px}.sectionHead p{margin-top:5px}.sectionHead h2{font-size:15pt}
+ #demo details:first-of-type,#limits{break-before:page}
+ #logic .choice{display:flex;gap:6px;margin:10px 0}#logic .choice button:not([aria-pressed="true"]){display:none}
+ #logic .rankRow{padding:6px 10px}#logic .rankRow .furniture{width:57px}
+ #logic .two{display:grid;grid-template-columns:1fr 1fr;break-inside:avoid}#logic .rankRow{gap:7px}#logic .rankRow b{font-size:10pt}#logic .rankRow strong{font-size:12pt}
+ #logic .calcLine{font-size:10pt;padding:7px}.inside summary,#demo summary{padding:10px 16px}details p{line-height:1.65}
+}
+</style>
+</head>
+<body id="top">
+<svg aria-hidden="true" style="position:absolute;width:0;height:0"><defs>
+<symbol id="printer" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H3V9h18v9h-3M6 14h12v7H6zM17 11.5h1"/></symbol>
+<symbol id="file" viewBox="0 0 24 24"><path d="M5 2h10l5 5v15H5zM14 2v6h6M8 12h8M8 16h6"/></symbol>
+<symbol id="reply" viewBox="0 0 24 24"><path d="M3 3h18v15H9l-6 4V3zM8 8h8M8 12h5"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><path d="M12 2 3 5v6c0 5 4 9 9 11 5-2 9-6 9-11V5zM8 12l3 3 5-6"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7.5"/><path d="m15.5 15.5 6 6M7 8h6M7 12h4"/></symbol>
+<symbol id="stack" viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5zM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
+<symbol id="db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 4 18 4 18 0V5M3 12c0 4 18 4 18 0"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M12 3v17m-7-7 7 7 7-7"/></symbol>
+<symbol id="link" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></symbol>
+<symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7v.2"/></symbol>
+<symbol id="calc" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8v3H8zM8 13h1m3 0h.2m3.8 0h.1M8 17h1m3 0h.2m3.8 0h.1"/></symbol>
+<symbol id="clip" viewBox="0 0 24 24"><path d="M8 4H4v18h16V4h-4M8 2h8v4H8zM8 14l3 3 5-6"/></symbol>
+<symbol id="table" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 9h20M2 14h20M10 9v11"/></symbol>
+<symbol id="id" viewBox="0 0 24 24"><path d="M3 3h10l9 9-10 10-9-9z"/><circle cx="8.5" cy="8.5" r="1.5"/></symbol>
+<symbol id="split" viewBox="0 0 24 24"><path d="M9 4H2v16h7M15 4h7v16h-7M12 2v3m0 4v6m0 4v3"/></symbol>
+<symbol id="fitness" viewBox="0 0 24 24"><path d="M4 9v6m3-9v12M17 6v12M20 9v6M1 12h3m3 0h10m3 0h3"/></symbol><symbol id="timer" viewBox="0 0 24 24"><circle cx="12" cy="14" r="8"/><path d="M9 2h6m-3 0v4M18 8l2-2m-8 4v4l3 1"/></symbol><symbol id="pic" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><circle cx="8" cy="9" r="1.6"/><path d="m2 18 6-5 3 2 5-5 6 5"/></symbol><symbol id="sofa" viewBox="0 0 24 24"><path d="M5 11V6q0-2 2-2h10q2 0 2 2v5M5 18v2m14-2v2M12 5v8M2 12q0-3 4-2v4h12v-4q4-1 4 2v4q0 2-2 2H4q-2 0-2-2z"/></symbol><symbol id="resetIcon" viewBox="0 0 24 24"><path d="M4 10a8.5 8.5 0 1 1 1 7M4 4v6h6"/></symbol><symbol id="trend" viewBox="0 0 24 24"><path d="M3 3v17h18M7 14l5-5 3 3 6-7m-5 0h5v5"/></symbol><symbol id="room" viewBox="0 0 24 24"><path d="M3 3h18v18H3zM3 12h9v4m0 3v2M10 3v5m0 2v2M17 3v8h4"/></symbol><symbol id="heart" viewBox="0 0 24 24"><path d="M12 21 3 12C-2 5 7-1 12 7c5-8 14-2 9 5z"/></symbol></defs></svg>
+<header><div class="wrap between">
+<a href="#top" class="logo"><i class="brand"><svg class="icon" aria-hidden="true"><use href="#heart"/></svg></i>小wer<span>技术架构图解</span></a>
+<nav aria-label="章节"><a href="#map" class="on">架构全貌</a><a href="#demo" >单张重试</a><a href="#logic" >时间识别</a><a href="#limits" >相册边界</a></nav>
+<button class="print" id="printBtn"><svg class="icon" aria-hidden="true"><use href="#printer"/></svg>打印图解</button></div></header>
+<main class="wrap">
+<div class="hero"><div><div class="kicker">小wer · 食光与你的双人相册助手</div>
+<h1>连发三张照片，<br>怎样<em>只重试第二张</em>？</h1><p class="intro">早餐、窗边的小猫、傍晚的海。中间一张没认出来，小wer 还记得这张照片的附言和时间。点第二张照片上的重试按钮，另外两张保持原样。</p>
+<a href="#map" class="go">看看它是怎么做的 <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a></div>
+<figure class="scene" aria-label="三张插画中，第二张窗边小猫需要重试。其他两张保留自己的记录。"><svg class="art" viewBox="0 0 520 312" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs><filter id="shadow" x="-40%" y="-40%" width="180%" height="190%"><feDropShadow dx="0" dy="9" stdDeviation="8" flood-opacity=".13" flood-color="#243455"/></filter></defs><g transform="translate(6 66) rotate(-10 90 75)" filter="url(#shadow)"><rect width="172" height="172" rx="12" fill="white" stroke="#bd8e9c" stroke-width="1.6"/><g transform="translate(10 10) scale(1.08)"><rect width="140" height="108" fill="#e7bb81"/><path d="M0 30h140m-140 39h140" stroke="#d2a26a" stroke-width="2"/><ellipse cx="64" cy="57" rx="45" ry="41" fill="#b58560"/><circle cx="63" cy="53" r="40" fill="#fff6dc" stroke="#4a3b3f" stroke-width="2.5"/><path d="M27 39q-7-16 10-16h26q14 1 10 17l-4 27H33Z" fill="#f6c175" stroke="#733c25" stroke-width="3"/><path d="M37 49q-7-15 10-15t19 11q15 8 4 20T44 64q-17-1-7-15Z" fill="#fffdf3" stroke="#914d35" stroke-width="1.6"/><circle cx="52" cy="50" r="10" fill="#ffb325"/><path d="m90 35-8 21" stroke="#59865d" stroke-width="10" stroke-linecap="round"/><g fill="none" stroke="#523c42" stroke-width="3" stroke-linecap="round"><path d="M119 22v65m-6-65v19h12V22"/></g></g><text x="16" y="152" fill="#6e4657" font-size="16" font-weight="bold">01　早餐</text></g><g transform="translate(336 69) rotate(10 90 75)" filter="url(#shadow)"><rect width="172" height="172" rx="12" fill="white" stroke="#bd8e9c" stroke-width="1.6"/><g transform="translate(10 10) scale(1.08)"><rect width="140" height="108" fill="#b3ddeb"/><circle cx="91" cy="39" r="21" fill="#ffe097"/><path d="M0 67 34 36l37 32 52-29 17 22v47H0Z" fill="#7c9ca5"/><path d="M0 64q70-8 140 1v43H0" fill="#459aaf"/><path d="M62 72h42m-52 7h37m-10 8h25" stroke="#fff4ba" stroke-linecap="round" stroke-width="3"/><path d="M0 79q58 18 98 13t42-2v18H0" fill="#f2cb9c"/><path d="M19 27q5-3 9 2 3-7 10-6m11 9q4-5 9 0 3-6 9-5" fill="none" stroke-width="2.2" stroke="#344b66"/></g><text x="16" y="152" fill="#6e4657" font-size="16" font-weight="bold">03　海边</text></g><g transform="translate(153 23) rotate(2 90 75)" filter="url(#shadow)"><rect width="213" height="212" rx="12" fill="white" stroke="#bd8e9c" stroke-width="1.6"/><g transform="translate(10 10) scale(1.38)"><rect width="140" height="108" fill="#fcdad1"/><rect x="15" y="9" width="110" height="84" fill="#fffbeb"/><path d="M74 9v84M15 46h110" stroke="#b8c8d4" stroke-width="4"/><rect y="89" width="140" height="19" fill="#bb876c"/><g stroke="#583d44" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M34 70Q24 52 37 17L60 33Q72 28 82 33L104 17Q115 48 106 71Q99 89 70 89T34 70" fill="#efa967"/><path d="m39 39 2-13 12 11M88 37l12-10 1 13" fill="#fac0c4" stroke-width="1.5"/><path d="M65 32v9m9-10v9m8-7v5" stroke="#b56a47"/><path d="M46 56q6 8 12 0M82 56q6 8 12 0M66 65h8l-4 4zM62 73q4 4 8-4 4 8 8 4M21 59l21 6m-22 7 22-1m55-6 23-6M99 71l20 2" fill="none"/><ellipse cx="47" cy="89" rx="12" ry="7" fill="#ffe8cc"/><ellipse cx="93" cy="89" rx="12" ry="7" fill="#ffe8cc"/></g></g><text x="16" y="191" fill="#6e4657" font-size="16" font-weight="bold">02　窗边小猫</text></g><path d="M316 47q23-28 36-3t-35 46q-45-28-31-46t30 3" fill="#e55979" stroke="#fff" stroke-width="4"/><g transform="translate(205 229)" filter="url(#shadow)"><rect width="236" height="46" rx="13" fill="var(--blue)"/><circle cx="20" cy="23" r="10" fill="#fff" opacity=".22"/><path d="m15 23 4 4 7-8" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><text x="40" y="29" font-size="16" font-weight="700" fill="white">只重试第 2 张，保留附言</text></g></svg></figure></div>
+<section id="map"><div class="sectionHead between"><div><h2><span class="num">01</span>系统里的两条路线</h2><p>一条路线把新照片整理成草稿，另一条把已存照片按天串起来。点选步骤查看细节。</p></div><div class="seg" id="pathTabs" role="group" aria-label="选择流程"><button data-key="ask" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#pic"/></svg>照片建档</button><button data-key="save" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#heart"/></svg>整理回忆</button></div></div>
+<div class="panel">
+<div id="route" role="group" aria-label="选择步骤"></div><div class="readout" id="readout" aria-live="polite"></div><div id="printLane" class="printLane"></div>
+</div>
+<div class="note"><svg class="icon" aria-hidden="true"><use href="#info"/></svg><span><b>上传文件和保存记录发生在不同时间。</b> 小wer 为了识图可能先把照片传到云端。聊天里的建档草稿需要确认后才进画册。按天整理只读取已存记录。</span></div>
+<details class="layers" open><summary><span><svg class="icon" aria-hidden="true"><use href="#stack"/></svg>这些工作分别由谁完成？</span></summary><div class="blueprint"><div class="component"><b><svg class="icon" aria-hidden="true"><use href="#pic"/></svg>微信小程序</b><p>保留每条消息的输入与卡片状态。可以询问、改名、重新识图或确认保存。</p><small>pages/index/index.js</small></div><div class="connector">请求<span>⇄</span>结果</div>
+<div class="engine"><div class="backend"><b>小程序控制流程 · 云函数分工处理</b>页面逐条处理消息。模型负责理解图文，程序判断这次应该回答、编辑、搜索还是生成记录。</div><div class="services"><div class="component"><b><svg class="icon" aria-hidden="true"><use href="#search"/></svg>图文识别</b><p>调用文字或视觉模型，按返回内容提取标题与描述。</p><small>xiaowerAi</small></div><div class="component"><b><svg class="icon" aria-hidden="true"><use href="#db"/></svg>画册读写</b><p>按成员和小屋创建或更新记录，保存对照片文件的引用。</p><small>spaceApi</small></div><div class="component"><b><svg class="icon" aria-hidden="true"><use href="#stack"/></svg>回忆整理</b><p>取同一天的照片，结合时间、场景和手工编辑生成分组。</p><small>moments/album.js</small></div></div></div></div>
+<div class="layerCaption">模型切换和消息重试是两件事。前者在一次请求内尝试其他可用模型，后者由用户选中一条消息重新处理。是否保存画册记录由小程序单独控制。</div></details></section>
+<section id="demo"><div class="sectionHead between"><div><h2><span class="num">02</span>第二张识图失败了，接下来怎么办？</h2><p>点“重试第 2 张”，也可以直接手动补标题。看另外两张的状态和文件编号是否改变。</p></div><button class="mini reset" id="reset">重置演示</button></div><div class="panel">
+<div class="two">
+<div class="pad mist"><div class="tag">连续发送三条消息 · 模拟回放</div><h3>三张照片，各自记录进度</h3>
+<div class="photos"><div class="photo "><svg viewBox="0 0 140 108" aria-hidden="true"><rect width="140" height="108" fill="#e7bb81"/><path d="M0 30h140m-140 39h140" stroke="#d2a26a" stroke-width="2"/><ellipse cx="64" cy="57" rx="45" ry="41" fill="#b58560"/><circle cx="63" cy="53" r="40" fill="#fff6dc" stroke="#4a3b3f" stroke-width="2.5"/><path d="M27 39q-7-16 10-16h26q14 1 10 17l-4 27H33Z" fill="#f6c175" stroke="#733c25" stroke-width="3"/><path d="M37 49q-7-15 10-15t19 11q15 8 4 20T44 64q-17-1-7-15Z" fill="#fffdf3" stroke="#914d35" stroke-width="1.6"/><circle cx="52" cy="50" r="10" fill="#ffb325"/><path d="m90 35-8 21" stroke="#59865d" stroke-width="10" stroke-linecap="round"/><g fill="none" stroke="#523c42" stroke-width="3" stroke-linecap="round"><path d="M119 22v65m-6-65v19h12V22"/></g></svg><b>1 · 早餐</b><span class="pill ok" id="pic0">已存入</span><small>FILE 01</small></div><div class="photo focus"><svg viewBox="0 0 140 108" aria-hidden="true"><rect width="140" height="108" fill="#fcdad1"/><rect x="15" y="9" width="110" height="84" fill="#fffbeb"/><path d="M74 9v84M15 46h110" stroke="#b8c8d4" stroke-width="4"/><rect y="89" width="140" height="19" fill="#bb876c"/><g stroke="#583d44" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M34 70Q24 52 37 17L60 33Q72 28 82 33L104 17Q115 48 106 71Q99 89 70 89T34 70" fill="#efa967"/><path d="m39 39 2-13 12 11M88 37l12-10 1 13" fill="#fac0c4" stroke-width="1.5"/><path d="M65 32v9m9-10v9m8-7v5" stroke="#b56a47"/><path d="M46 56q6 8 12 0M82 56q6 8 12 0M66 65h8l-4 4zM62 73q4 4 8-4 4 8 8 4M21 59l21 6m-22 7 22-1m55-6 23-6M99 71l20 2" fill="none"/><ellipse cx="47" cy="89" rx="12" ry="7" fill="#ffe8cc"/><ellipse cx="93" cy="89" rx="12" ry="7" fill="#ffe8cc"/></g></svg><b>2 · 小猫</b><span class="pill wait" id="pic1">识别失败</span><small>FILE 02</small></div><div class="photo "><svg viewBox="0 0 140 108" aria-hidden="true"><rect width="140" height="108" fill="#b3ddeb"/><circle cx="91" cy="39" r="21" fill="#ffe097"/><path d="M0 67 34 36l37 32 52-29 17 22v47H0Z" fill="#7c9ca5"/><path d="M0 64q70-8 140 1v43H0" fill="#459aaf"/><path d="M62 72h42m-52 7h37m-10 8h25" stroke="#fff4ba" stroke-linecap="round" stroke-width="3"/><path d="M0 79q58 18 98 13t42-2v18H0" fill="#f2cb9c"/><path d="M19 27q5-3 9 2 3-7 10-6m11 9q4-5 9 0 3-6 9-5" fill="none" stroke-width="2.2" stroke="#344b66"/></svg><b>3 · 海边</b><span class="pill " id="pic2">待确认</span><small>FILE 03</small></div></div>
+<p class="small">这个例子假设三张照片均已上传。第 1 张已经确认，第 2 张的识图请求失败，第 3 张已有正常草稿。</p>
+<div class="buttons"><button id="retry" class="primary">重试第 2 张</button><button id="edit" class="secondary">手动改名为“午睡的小猫”</button></div></div>
+<div class="pad"><div id="card" aria-live="polite"></div><div class="buttons"><button class="primary" id="commit">确认存入第 2 张</button></div></div></div><div class="bottom">这是离线状态演示。插画、文件编号和识别结果均为示例。若原先上传失败，没有可复用的文件编号，就要重新上传。原图路径已失效时还需要重新选图。</div><details><summary>为什么自己改了标题，就不能再重试识图？</summary><div><p>手动改动草稿后，旧的识图重试请求不再适合直接覆盖当前内容。页面会清除该草稿的重试状态，保留用户的修改。原草稿即使没识别成功，也可在核对后尝试保存。</p><p>对应 <code>index.js · _markWerDraftEdited</code>。聊天面板中的重试按钮按消息编号查找任务，文字“再试一次”则会结合最近任务判断。</p></div></details>
+<details><summary>同一张照片，问问题和存画册有什么区别？</summary><div><p>发图问“几点拍的？”时可以只答时间。提供“昨晚 9 点拍的，起名窗边小猫”时，标题和时间进入建档草稿。短视频可以用封面识图，视频本体等到确认时再按需上传。发布页的一键识图走单独的填表流程。</p></div></details></div></section>
+<section id="logic"><div class="sectionHead between"><div><h2><span class="num">03</span>“昨天”是标题还是日期？</h2><p>假设今天是 5 月 18 日，照片自带的拍摄时间是 5 月 16 日 17:20。换一句附言，看看哪个字段会变。</p></div></div><div class="panel"><div class="two"><div class="pad"><div class="tag">给同一张照片写三种附言</div>
+<div class="scenes" role="group" id="phrases" aria-label="切换附言">
+<button class="sample" data-key="0" aria-pressed="true"><i>1</i><span><b>起名昨天的早餐</b><small>“昨天”在标题里</small></span></button>
+<button class="sample" data-key="1" aria-pressed="false"><i>2</i><span><b>起名「窗边小猫」，昨天拍的</b><small>只提供日期</small></span></button>
+<button class="sample" data-key="2" aria-pressed="false"><i>3</i><span><b>起名「窗边小猫」，昨晚 9 点拍的，放到日常</b><small>指定日期、时刻和已有分类</small></span></button></div></div>
+<div class="pad mist" id="fields" aria-live="polite"></div></div><div class="bottom">这三组输入在本地调用 <code>miniprogram/utils/helper.js · parseUserDirectives</code> 核对过。固定参考日期为 2026-05-18，假定画册已有“日常”分类。未调用视觉模型。</div></div></section>
+<section id="limits"><div class="sectionHead between"><div><h2><span class="num">04</span>哪些东西可以留下来？</h2><p>聊天历史、上传文件、画册记录和回忆卡分别管理。清空一个位置，不能推断其他位置也被清空。</p></div></div>
+<div class="chips"><div class="panel"><h3><svg class="icon" aria-hidden="true"><use href="#reply"/></svg>聊天历史</h3><p>本机保存最近 20 条非加载消息。组装模型上下文时，页面取最近 10 条再提炼。关闭面板与删除已存记录各有自己的操作。</p></div><div class="panel"><h3><svg class="icon" aria-hidden="true"><use href="#pic"/></svg>上传与存入</h3><p>云存储里可能已有待识别的照片。云端就绪时，确认存入要收到新记录编号。云端未就绪时，确认可写入本地画册状态。</p></div><div class="panel"><h3><svg class="icon" aria-hidden="true"><use href="#heart"/></svg>两人的回忆</h3><p>编辑回忆卡的分组或标题只调整展示。已存照片、点赞和评论仍属于原画册记录，重排卡片不会替换这些内容。</p></div></div>
+<div class="panel inside"><details><summary>一张照片为什么会被单独分成一组？</summary><div><p>自动分组只比较时间排序后的相邻照片。每组最多 9 张，首尾跨度不超过 90 分钟，相邻间隔不能超过 45 分钟。缺少识别标签时，间隔在 4 分钟以内才能合组。</p><p>都有标签时还要看场景和共同主体。同场景却没有共同主体，一般最多相隔 15 分钟，“日常”类要求更近。手工完整分组可以优先保留。</p></div></details>
+<details><summary>聊天里说“再试一次”和点某张照片的重试，效果相同吗？</summary><div><p>不一定。点卡片按钮可以明确告诉程序是哪条消息。普通文字需要从上下文推断最近的目标。如果中间又发了新图，优先点旧照片上的重试按钮更清楚。</p></div></details>
+<details><summary>处理失败时会一直尝试模型吗？</summary><div><p>不会。云端路由会根据剩余时间和错误类型切换可用候选，部分失败会让对应模型暂时冷却。没有可用结果时，建档可以保留本地草稿。搜索时也可按本机画册关键词查找，最多展示三张命中卡。</p></div></details></div>
+<div class="caution"><h3><svg class="icon" aria-hidden="true"><use href="#info"/></svg>一次保存失败，先确认画册里有没有记录</h3><p>同一张卡片正在保存时，界面会阻止重复点击。若网络在服务器写入后中断，客户端可能没有收到回执。页面上的防重点击不能保证所有网络重试都只产生一条记录。</p></div></section>
+</main><footer class="wrap end between"><span>小wer · 技术架构图解　/　食光与你 · 本地工作区（含尚未提交的回忆卡功能）<br>页面使用示例数据，关闭或刷新即可重置。不会连接项目后台。</span><a href="#top">回到顶部 <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a></footer>
+<script>
+'use strict';
+const icon=name=>'<svg class="icon" aria-hidden="true"><use href="#'+name+'"/></svg>';
+const byId=id=>document.getElementById(id);
+const source=(file,range)=>'<span class="src"><b>源码　</b>'+file+' · L'+range+'</span>';
+const labels={"ask":"照片建档","save":"整理回忆"};
+const lanes={
+ "ask": [
+  [
+   "pic",
+   "接收照片",
+   "一条一份",
+   "先把这张照片的附言留住",
+   "点击发送时，小程序把照片路径、附言、时间和指令一起交给队列，再清空输入框。下一张照片即使紧接着发送，也有自己的一份输入。",
+   "照片和“昨晚 9 点拍的”",
+   "保留原始信息的一条消息",
+   "miniprogram/pages/index/index.js",
+   "2552-2585"
+  ],
+  [
+   "id",
+   "提取指令",
+   "标题与时间",
+   "先圈出用户已经说清楚的部分",
+   "先提取指定标题，再从剩余文字找分类、日期与时间。这样“起名昨天的早餐”中的“昨天”就不会被误当成日期修改。",
+   "“起名昨天的早餐”",
+   "标题确定，拍摄日期保留",
+   "miniprogram/utils/helper.js",
+   "60-107"
+  ],
+  [
+   "search",
+   "识别画面",
+   "问图或记录",
+   "同一张图片，可能是两种问题",
+   "“这是哪种猫？”可以只回答问题。“起名窗边小猫”则明确要求建档。云端可用时，先上传照片，视觉模型返回意图与建议字段，页面根据指令决定下一步。",
+   "图片、附言和已提取字段",
+   "一条回答，或建档所需的信息",
+   "miniprogram/pages/index/index.js",
+   "2636-2704"
+  ],
+  [
+   "file",
+   "填写草稿",
+   "允许修改",
+   "没认出来也能保留已知信息",
+   "建档时优先保留用户明确给出的标题、分类和拍摄时间。识图失败时，可以保留本地草稿，缺失内容按规则补齐。用户可以选择重试识图或自己编辑。",
+   "用户的明确信息与模型建议",
+   "一张尚未存入画册的草稿卡",
+   "miniprogram/pages/index/index.js",
+   "2728-2773"
+  ],
+  [
+   "clip",
+   "确认存入",
+   "创建记录",
+   "画册新增记录要等用户确认",
+   "点击“一键确认存入”。云端就绪时复用照片文件编号，必要时再上传短视频，并请求 spaceApi 创建记录。收到成功结果和记录编号，卡片才显示已存入。",
+   "核对过的草稿",
+   "云端画册记录，或失败后保留草稿",
+   "miniprogram/pages/index/index.js",
+   "3035-3077"
+  ]
+ ],
+ "save": [
+  [
+   "heart",
+   "选择相册",
+   "成员与日期",
+   "先确认要整理哪个小屋、哪一天",
+   "小屋是两人共享的相册空间。整理时，后端根据当前成员找到所属空间。执行需要修改分组的操作时，还会核对这次请求对应的小屋。",
+   "当前成员和日期",
+   "要整理的小屋与日期",
+   "miniprogram/cloudfunctions/xiaowerAi/moments/album.js",
+   "178-196"
+  ],
+  [
+   "stack",
+   "收集照片",
+   "按天去重",
+   "同一张云端照片只放一次",
+   "从当天该空间的画册记录中取照片，根据云端文件编号剔除重复项。两张相像的照片如果文件编号不同，仍会被当作两张。",
+   "当天的已存记录",
+   "按时间排序的云端照片",
+   "miniprogram/cloudfunctions/xiaowerAi/moments/album.js",
+   "34-52"
+  ],
+  [
+   "timer",
+   "划分片段",
+   "时间与场景",
+   "相邻照片能否讲同一件事？",
+   "依次检查拍摄间隔、整组跨度和已有的画面标签。比如同一只猫隔了几分钟可以归到一起。相隔超过 45 分钟，即使主体相同也会另起一组。",
+   "排好顺序的照片",
+   "每组最多 9 张的片段",
+   "miniprogram/cloudfunctions/xiaowerAi/moments/group.js",
+   "23-42"
+  ],
+  [
+   "file",
+   "生成回忆",
+   "保留手动整理",
+   "尽可能保留你手工排好的组",
+   "如果手工分组的照片仍然按原顺序连续出现，继续保留这一组和它的标题。新加入或被增删打断的部分再重新分组。",
+   "已有分组与新增内容",
+   "附有标题、分组和摘要的回忆卡",
+   "miniprogram/cloudfunctions/xiaowerAi/moments/album.js",
+   "69-92"
+  ],
+  [
+   "lock",
+   "检查更新",
+   "刷新旧状态",
+   "有新照片时，先避免覆盖新内容",
+   "保存编辑时，系统校验分组里的照片编号和顺序。界面看到的照片与当前数据不一致时，会提示刷新。显示前还会重新确认当前空间。",
+   "调整后的分组或标题",
+   "更新回忆卡，或提示刷新后再编辑",
+   "miniprogram/cloudfunctions/xiaowerAi/moments/album.js",
+   "55-68"
+  ]
+ ]
+};
+const bindGroup=(id,fn)=>{
+ const root=byId(id);
+ root.addEventListener('click',event=>{
+   const btn=event.target.closest('button[data-key]'); if(!btn||!root.contains(btn))return;
+   root.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
+   fn(btn.dataset.key);
+ });
+};
+let path='ask';
+function readStep(i){
+ const [,name,,heading,desc,input,output,file,range]=lanes[path][i];
+ byId('readout').innerHTML='<div><h3>'+heading+'</h3><p>'+desc+'</p>'+source(file,range)+'</div><div class="io"><div><span>收到</span>'+input+'</div><div><span>输出</span>'+output+'</div></div>';
+}
+function drawLane(id){
+ path=id;
+ byId('route').innerHTML=lanes[id].map(([pic,name,caption],i)=>'<button class="node" data-key="'+i+'" aria-pressed="'+(i===0)+'"><span class="seq">0'+(i+1)+'</span>'+icon(pic)+'<strong>'+name+'</strong><small>'+caption+'</small></button>').join('');
+ readStep(0);
+}
+bindGroup('pathTabs',drawLane);bindGroup('route',readStep);drawLane('ask');
+byId('printLane').innerHTML=['ask','save'].map(id=>'<h3>'+(labels[id])+'</h3>'+lanes[id].map((x,i)=>'<p><b>'+(i+1)+'. '+x[1]+'　</b>'+x[4]+'</p>').join('')).join('');
+
+const rows=list=>'<div class="data">'+list.map(([label,value,changed])=>'<div class="datum"><span>'+label+'</span><b class="'+(changed?'hot':'')+'">'+value+'</b></div>').join('')+'</div>';
+function note(title,explain,wait=false){return '<div class="answer'+(wait?' wait':'')+'"><b>'+title+'</b><p>'+explain+'</p></div>'}
+function press(id,key){byId(id).querySelectorAll('button[data-key]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.key===String(key))))}
+let cardState='failed',catTitle='日常小记',tries=1;
+function paintCard(){
+ const saved=cardState==='saved',failed=cardState==='failed',manual=cardState==='manual';
+ const pill=byId('pic1');pill.textContent=saved?'已存入':failed?'识别失败':'待确认';pill.className='pill'+(saved?' ok':failed?' wait':'');
+ byId('retry').disabled=!failed;byId('edit').disabled=saved||manual;byId('commit').disabled=saved;byId('commit').textContent=saved?'第 2 张已存入':'确认存入第 2 张';
+ byId('card').innerHTML='<div class="tag">第 2 条消息 · FILE 02</div><h3>'+catTitle+'</h3>'+rows([['原附言','昨晚 9 点拍的'],['拍摄时刻','21:00'],['照片上传','1 次'],['识图尝试',tries+' 次',true],['画册记录总数',saved?'2 条':'1 条']])+
+ (saved?note('第 2 张已存入','演示收到了记录编号。第 1 张仍在画册里，第 3 张仍待确认。'):failed?note('识图失败，已保留本地草稿','时间来自原附言，标题采用默认值。可以重试、改名，或直接确认。',true):manual?note('使用手动填写的标题','旧的识图请求已清除，保存时将采用你的修改。'):note('只重试了第 2 条消息','复用了上传成功的照片和原附言。标题来自模拟识别结果，仍要确认才会进入画册。'));
+}
+byId('retry').onclick=()=>{tries+=1;cardState='ready';catTitle='窗边小猫';paintCard()};
+byId('edit').onclick=()=>{cardState='manual';catTitle='午睡的小猫';paintCard()};
+byId('commit').onclick=()=>{cardState='saved';paintCard()};
+byId('reset').onclick=()=>{cardState='failed';catTitle='日常小记';tries=1;paintCard()};paintCard();
+function fields(n){
+ n=+n;
+ byId('fields').innerHTML='<div class="tag">本地规则提取结果</div>'+rows([['标题',n?'窗边小猫':'昨天的早餐',true],['拍摄日期',n?'5 月 17 日':'5 月 16 日',n>0],['时刻',n===2?'21:00':'17:20',n===2],['指定分类',n===2?'日常':'未指定',n===2]])+note(['标题中的时间词不改日期','只改日期，时刻沿用照片信息','用户给出的日期和时刻优先'][n],['程序先拿走完整标题，再从剩余文字里找时间。','“昨天”按 5 月 18 日往前推一天。没有写具体几点，所以保留 17:20。','“昨晚 9 点”按 24 小时制写成 21:00。已有分类“日常”也被选中。'][n]);
+}
+bindGroup('phrases',fields);fields(0);
+const links=Array.from(document.querySelectorAll('nav a'));
+const sectionNodes=links.map(a=>document.querySelector(a.hash));
+function activeLink(){
+ let r=0;
+ sectionNodes.forEach((s,i)=>{if(s.getBoundingClientRect().top<=135)r=i});
+ if(scrollY+innerHeight>=document.documentElement.scrollHeight-3)r=links.length-1;
+ links.forEach((a,i)=>{a.classList.toggle('on',i===r);if(i===r)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')});
+}
+addEventListener('scroll',activeLink,{passive:true});addEventListener('resize',activeLink);activeLink();
+byId('printBtn').addEventListener('click',()=>window.print());
+let collapsed=[];
+addEventListener('beforeprint',()=>{collapsed=Array.from(document.querySelectorAll('details:not([open])'));collapsed.forEach(d=>d.open=true)});
+addEventListener('afterprint',()=>collapsed.forEach(d=>d.open=false));
+</script>
+</body></html>
